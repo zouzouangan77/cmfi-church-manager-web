@@ -27,12 +27,14 @@ import { Organization, OrganizationService } from '../../core/services/organizat
                         <tr>
                             <th>Nom</th>
                             <th>Description</th>
+                            <th style="width: 6rem">Actions</th>
                         </tr>
                     </ng-template>
                     <ng-template #body let-ministry>
                         <tr>
                             <td class="font-medium">{{ ministry.name }}</td>
                             <td>{{ ministry.description || '-' }}</td>
+                            <td><p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeMinistry(ministry.id)" /></td>
                         </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -67,9 +69,12 @@ import { Organization, OrganizationService } from '../../core/services/organizat
                                 <p-tag [value]="a.status" [severity]="a.status === 'APPROVED' ? 'success' : 'warn'" />
                             </td>
                             <td>
-                                @if (a.status === 'PENDING') {
-                                    <p-button label="Valider" icon="pi pi-check" size="small" (onClick)="approve(a.id)" />
-                                }
+                                <div class="flex gap-2">
+                                    @if (a.status === 'PENDING') {
+                                        <p-button label="Valider" icon="pi pi-check" size="small" (onClick)="approve(a.id)" />
+                                    }
+                                    <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeAssignment(a.id)" />
+                                </div>
                             </td>
                         </tr>
                     </ng-template>
@@ -221,5 +226,13 @@ export class MinistriesComponent implements OnInit {
 
     approve(id: string): void {
         this.ministryService.approveAssignment(id).subscribe(() => this.load());
+    }
+
+    removeMinistry(id: string): void {
+        this.ministryService.deleteMinistry(id).subscribe(() => this.load());
+    }
+
+    removeAssignment(id: string): void {
+        this.ministryService.deleteAssignment(id).subscribe(() => this.load());
     }
 }

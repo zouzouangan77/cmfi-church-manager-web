@@ -7,18 +7,23 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
+import { TextareaModule } from 'primeng/textarea';
+import { forkJoin } from 'rxjs';
 import { AssemblyService, HouseAssembly } from '../../core/services/assembly.service';
 import { CreateMemberRequest, Member, MemberService } from '../../core/services/member.service';
 
 @Component({
     selector: 'app-members',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableModule, ButtonModule, DialogModule, InputTextModule, SelectModule, TagModule],
+    imports: [CommonModule, FormsModule, TableModule, ButtonModule, DialogModule, InputTextModule, TextareaModule, SelectModule, TagModule],
     template: `
         <div class="card">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-xl font-semibold m-0">Membres & Discipulat</h2>
-                <p-button label="Nouveau membre" icon="pi pi-plus" (onClick)="openNew()" />
+                <div class="flex gap-2">
+                    <p-button label="Import en masse" icon="pi pi-upload" severity="secondary" (onClick)="openBulkImport()" />
+                    <p-button label="Nouveau membre" icon="pi pi-plus" (onClick)="openNew()" />
+                </div>
             </div>
 
             <p-table [value]="members()" [loading]="loading()" [tableStyle]="{ 'min-width': '50rem' }">
@@ -40,7 +45,11 @@ import { CreateMemberRequest, Member, MemberService } from '../../core/services/
                             <p-tag [value]="member.ecclesiasticalStatus" severity="info" />
                         </td>
                         <td>
-                            <p-button label="Passation" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="openHandover(member)" />
+                            <div class="flex gap-2">
+                                <p-button icon="pi pi-pencil" size="small" severity="secondary" (onClick)="openEdit(member)" />
+                                <p-button label="Passation" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="openHandover(member)" />
+                                <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="remove(member.id)" />
+                            </div>
                         </td>
                     </tr>
                 </ng-template>
@@ -99,6 +108,27 @@ import { CreateMemberRequest, Member, MemberService } from '../../core/services/
                 <p-button label="Valider la passation" icon="pi pi-check" (onClick)="saveHandover()" [disabled]="!handoverForm.newDisciplerId" />
             </ng-template>
         </p-dialog>
+
+        <p-dialog header="Import en masse (un nom par ligne)" [(visible)]="bulkVisible" [modal]="true" [style]="{ width: '32rem' }">
+            <div class="flex flex-col gap-4 mt-2">
+                <div>
+                    <label class="block font-medium mb-1">Assemblée de maison *</label>
+                    <p-select [options]="assemblies()" [(ngModel)]="bulkForm.assemblyId" optionLabel="name" optionValue="id" placeholder="Choisir une assemblée" class="w-full" />
+                </div>
+                <div>
+                    <label class="block font-medium mb-1">Statut *</label>
+                    <p-select [options]="statuses" [(ngModel)]="bulkForm.status" class="w-full" />
+                </div>
+                <div>
+                    <label class="block font-medium mb-1">Liste des noms (Prénom NOM, un par ligne) *</label>
+                    <textarea pTextarea [(ngModel)]="bulkForm.rawLines" rows="8" class="w-full" placeholder="Pricilla NLEND&#10;Aldrick ATOME&#10;..."></textarea>
+                </div>
+            </div>
+            <ng-template #footer>
+                <p-button label="Annuler" severity="secondary" (onClick)="bulkVisible = false" />
+                <p-button label="Importer" icon="pi pi-check" (onClick)="saveBulk()" [disabled]="!bulkForm.assemblyId || !bulkForm.rawLines.trim()" />
+            </ng-template>
+        </p-dialog>
     `
 })
 export class MembersComponent implements OnInit {
@@ -111,10 +141,13 @@ export class MembersComponent implements OnInit {
 
     dialogVisible = false;
     handoverVisible = false;
+    bulkVisible = false;
+    editingId: string | null = null;
     statuses = ['NEW_CONTACT', 'INTEGRATED', 'MEMBER', 'LEADER', 'FORMER_MEMBER'];
 
     form: CreateMemberRequest = { firstName: '', lastName: '', currentAssemblyId: '', ecclesiasticalStatus: 'NEW_CONTACT' };
     handoverForm = { memberId: '', newDisciplerId: '', reason: '' };
+    bulkForm = { assemblyId: '', status: 'MEMBER', rawLines: '' };
 
     ngOnInit(): void {
         this.load();
@@ -153,6 +186,7 @@ export class MembersComponent implements OnInit {
     }
 
     openNew(): void {
+        this.editingId = null;
         this.form = {
             firstName: '',
             lastName: '',
@@ -162,11 +196,30 @@ export class MembersComponent implements OnInit {
         this.dialogVisible = true;
     }
 
+    openEdit(member: Member): void {
+        this.editingId = member.id;
+        this.form = {
+            firstName: member.firstName,
+            lastName: member.lastName,
+            currentAssemblyId: member.currentAssemblyId,
+            currentDisciplerId: member.currentDisciplerId,
+            ecclesiasticalStatus: member.ecclesiasticalStatus
+        };
+        this.dialogVisible = true;
+    }
+
     save(): void {
-        this.memberService.createMember(this.form).subscribe(() => {
+        const req$ = this.editingId
+            ? this.memberService.updateMember(this.editingId, this.form)
+            : this.memberService.createMember(this.form);
+        req$.subscribe(() => {
             this.dialogVisible = false;
             this.load();
         });
+    }
+
+    remove(id: string): void {
+        this.memberService.deleteMember(id).subscribe(() => this.load());
     }
 
     openHandover(member: Member): void {
@@ -181,5 +234,33 @@ export class MembersComponent implements OnInit {
                 this.handoverVisible = false;
                 this.load();
             });
+    }
+
+    openBulkImport(): void {
+        this.bulkForm = { assemblyId: this.assemblies()[0]?.id ?? '', status: 'MEMBER', rawLines: '' };
+        this.bulkVisible = true;
+    }
+
+    saveBulk(): void {
+        const requests = this.bulkForm.rawLines
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter((l) => l.length > 0)
+            .map((line) => {
+                const parts = line.split(/\s+/);
+                const lastName = parts.length > 1 ? parts.pop()! : '-';
+                const firstName = parts.join(' ');
+                return this.memberService.createMember({
+                    firstName,
+                    lastName,
+                    currentAssemblyId: this.bulkForm.assemblyId,
+                    ecclesiasticalStatus: this.bulkForm.status
+                });
+            });
+        if (requests.length === 0) return;
+        forkJoin(requests).subscribe(() => {
+            this.bulkVisible = false;
+            this.load();
+        });
     }
 }

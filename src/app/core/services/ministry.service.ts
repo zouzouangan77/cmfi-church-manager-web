@@ -36,6 +36,10 @@ export class MinistryService {
         return this.http.post<Ministry>('/api/v1/ministries', payload);
     }
 
+    deleteMinistry(id: string): Observable<void> {
+        return this.http.delete<void>(`/api/v1/ministries/${id}`);
+    }
+
     listAssignments(): Observable<MemberAssignment[]> {
         return this.http.get<MemberAssignment[]>('/api/v1/assignments');
     }
@@ -54,5 +58,9 @@ export class MinistryService {
 
     approveAssignment(id: string): Observable<MemberAssignment> {
         return this.http.post<MemberAssignment>(`/api/v1/assignments/${id}/approve`, {});
+    }
+
+    deleteAssignment(id: string): Observable<void> {
+        return this.http.delete<void>(`/api/v1/assignments/${id}`);
     }
 }

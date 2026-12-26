@@ -25,11 +25,13 @@ import { City, Organization, OrganizationService } from '../../core/services/org
                     <ng-template #header>
                         <tr>
                             <th>Nom</th>
+                            <th style="width: 6rem">Actions</th>
                         </tr>
                     </ng-template>
                     <ng-template #body let-org>
                         <tr>
                             <td class="font-medium">{{ org.name }}</td>
+                            <td><p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeOrg(org.id)" /></td>
                         </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -49,6 +51,7 @@ import { City, Organization, OrganizationService } from '../../core/services/org
                             <th>Ville</th>
                             <th>Pays</th>
                             <th>Pilote</th>
+                            <th style="width: 6rem">Actions</th>
                         </tr>
                     </ng-template>
                     <ng-template #body let-city>
@@ -58,6 +61,7 @@ import { City, Organization, OrganizationService } from '../../core/services/org
                             <td>
                                 <p-tag [value]="city.isPilot ? 'Pilote' : 'Standard'" [severity]="city.isPilot ? 'info' : 'secondary'" />
                             </td>
+                            <td><p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeCity(city.id)" /></td>
                         </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -147,5 +151,13 @@ export class OrganizationsComponent implements OnInit {
             this.cityDialogVisible = false;
             this.load();
         });
+    }
+
+    removeOrg(id: string): void {
+        this.orgService.deleteOrganization(id).subscribe(() => this.load());
+    }
+
+    removeCity(id: string): void {
+        this.orgService.deleteCity(id).subscribe(() => this.load());
     }
 }

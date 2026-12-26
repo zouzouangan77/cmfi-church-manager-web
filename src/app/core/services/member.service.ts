@@ -35,6 +35,14 @@ export class MemberService {
         return this.http.post<Member>('/api/v1/members', request);
     }
 
+    updateMember(id: string, request: CreateMemberRequest): Observable<Member> {
+        return this.http.put<Member>(`/api/v1/members/${id}`, request);
+    }
+
+    deleteMember(id: string): Observable<void> {
+        return this.http.delete<void>(`/api/v1/members/${id}`);
+    }
+
     handoverDisciple(memberId: string, newDisciplerId: string, reason?: string): Observable<void> {
         return this.http.post<void>(`/api/v1/members/${memberId}/discipleship/handover`, {
             newDisciplerId,

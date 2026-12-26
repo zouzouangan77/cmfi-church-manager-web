@@ -29,11 +29,19 @@ export class OrganizationService {
         return this.http.post<Organization>('/api/v1/organizations', { name });
     }
 
+    deleteOrganization(id: string): Observable<void> {
+        return this.http.delete<void>(`/api/v1/organizations/${id}`);
+    }
+
     listCities(): Observable<City[]> {
         return this.http.get<City[]>('/api/v1/cities');
     }
 
     createCity(payload: { organizationId: string; name: string; country: string; isPilot: boolean }): Observable<City> {
         return this.http.post<City>('/api/v1/cities', payload);
+    }
+
+    deleteCity(id: string): Observable<void> {
+        return this.http.delete<void>(`/api/v1/cities/${id}`);
     }
 }

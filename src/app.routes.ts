@@ -18,6 +18,7 @@ import { EvangelismComponent } from './app/pages/evangelism/evangelism.component
 import { EvangelismCampaignsComponent } from './app/pages/evangelism/evangelism-campaigns.component';
 import { FinanceComponent } from './app/pages/finance/finance.component';
 import { FinanceFormComponent } from './app/pages/finance/finance-form.component';
+import { ReportsComponent } from './app/pages/reports/reports.component';
 import { EventFormComponent } from './app/pages/events/event-form.component';
 import { OrganizationsComponent } from './app/pages/organizations/organizations.component';
 import { Documentation } from './app/pages/documentation/documentation';
@@ -50,6 +51,7 @@ export const appRoutes: Routes = [
             { path: 'evangelism/campaigns', component: EvangelismCampaignsComponent },
             { path: 'finance', component: FinanceComponent },
             { path: 'finance/new', component: FinanceFormComponent },
+            { path: 'reports', component: ReportsComponent },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },
             { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }

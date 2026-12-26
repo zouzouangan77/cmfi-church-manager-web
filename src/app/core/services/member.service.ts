@@ -1,0 +1,44 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+export interface Member {
+    id: string;
+    firstName: string;
+    lastName: string;
+    currentAssemblyId: string;
+    currentDisciplerId?: string;
+    ecclesiasticalStatus: string;
+}
+
+export interface CreateMemberRequest {
+    firstName: string;
+    lastName: string;
+    phone?: string;
+    address?: string;
+    currentAssemblyId: string;
+    currentDisciplerId?: string;
+    ecclesiasticalStatus?: string;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class MemberService {
+    private readonly http = inject(HttpClient);
+
+    listMembers(): Observable<Member[]> {
+        return this.http.get<Member[]>('/api/v1/members');
+    }
+
+    createMember(request: CreateMemberRequest): Observable<Member> {
+        return this.http.post<Member>('/api/v1/members', request);
+    }
+
+    handoverDisciple(memberId: string, newDisciplerId: string, reason?: string): Observable<void> {
+        return this.http.post<void>(`/api/v1/members/${memberId}/discipleship/handover`, {
+            newDisciplerId,
+            reason
+        });
+    }
+}

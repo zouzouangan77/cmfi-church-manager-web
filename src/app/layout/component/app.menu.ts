@@ -24,6 +24,16 @@ export class AppMenu {
     ngOnInit() {
         this.model = [
             {
+                label: 'Church Manager',
+                items: [
+                    { label: 'Tableau de bord', icon: 'pi pi-fw pi-home', routerLink: ['/'] },
+                    { label: 'Organisations & Villes', icon: 'pi pi-fw pi-globe', routerLink: ['/organizations'] },
+                    { label: 'Assemblées de maison', icon: 'pi pi-fw pi-building', routerLink: ['/assemblies'] },
+                    { label: 'Membres & Discipulat', icon: 'pi pi-fw pi-users', routerLink: ['/members'] },
+                    { label: 'Ministères & Affectations', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ministries'] }
+                ]
+            },
+            {
                 label: 'Home',
                 items: [{ label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/'] }]
             },

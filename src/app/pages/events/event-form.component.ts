@@ -97,7 +97,7 @@ import { ChurchEvent } from './events.component';
                     <div class="card flex flex-col gap-3">
                         <span class="text-xs uppercase font-semibold text-muted-color">Aperçu dans l'agenda</span>
                         <p-tag [value]="form.level === 'LOCAL' ? 'Local · Ville' : 'Général · Multi-villes'" severity="info" />
-                        <div class="text-xl font-semibold">{{ form.title || 'Titre de l\'événement' }}</div>
+                        <div class="text-xl font-semibold">{{ form.title || 'Nouvel événement' }}</div>
                         <div class="text-sm text-muted-color">{{ form.startDate }} → {{ form.endDate }}</div>
                         <div class="text-sm text-muted-color">{{ form.location || 'Lieu à préciser' }}</div>
                     </div>

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './app/core/auth/auth.guard';
 import { AppLayout } from './app/layout/component/app.layout';
 import { Dashboard } from './app/pages/dashboard/dashboard';
 import { AssembliesComponent } from './app/pages/assemblies/assemblies.component';
@@ -15,6 +16,8 @@ import { PrayerSlotsComponent } from './app/pages/prayer/prayer-slots.component'
 import { EventsComponent } from './app/pages/events/events.component';
 import { EvangelismComponent } from './app/pages/evangelism/evangelism.component';
 import { EvangelismCampaignsComponent } from './app/pages/evangelism/evangelism-campaigns.component';
+import { FinanceComponent } from './app/pages/finance/finance.component';
+import { FinanceFormComponent } from './app/pages/finance/finance-form.component';
 import { EventFormComponent } from './app/pages/events/event-form.component';
 import { OrganizationsComponent } from './app/pages/organizations/organizations.component';
 import { Documentation } from './app/pages/documentation/documentation';
@@ -25,6 +28,7 @@ export const appRoutes: Routes = [
     {
         path: '',
         component: AppLayout,
+        canActivate: [authGuard],
         children: [
             { path: '', component: Dashboard },
             { path: 'organizations', component: OrganizationsComponent },
@@ -44,6 +48,8 @@ export const appRoutes: Routes = [
             { path: 'events/new', component: EventFormComponent },
             { path: 'evangelism', component: EvangelismComponent },
             { path: 'evangelism/campaigns', component: EvangelismCampaignsComponent },
+            { path: 'finance', component: FinanceComponent },
+            { path: 'finance/new', component: FinanceFormComponent },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },
             { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }

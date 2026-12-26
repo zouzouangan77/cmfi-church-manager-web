@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { AuthService } from '../../core/auth/auth.service';
 import { MenuItem } from 'primeng/api';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -72,9 +73,13 @@ import { LayoutService } from '@/app/layout/service/layout.service';
                         <i class="pi pi-inbox"></i>
                         <span>Messages</span>
                     </button>
-                    <button type="button" class="layout-topbar-action">
+                    <div class="flex items-center gap-2 px-2">
                         <i class="pi pi-user"></i>
-                        <span>Profile</span>
+                        <span class="text-sm font-medium">{{ authService.currentUser() || 'Connecté' }}</span>
+                    </div>
+                    <button type="button" class="layout-topbar-action" title="Déconnexion" (click)="authService.logout()">
+                        <i class="pi pi-sign-out"></i>
+                        <span>Déconnexion</span>
                     </button>
                 </div>
             </div>
@@ -83,6 +88,7 @@ import { LayoutService } from '@/app/layout/service/layout.service';
 })
 export class AppTopbar {
     items!: MenuItem[];
+    authService = inject(AuthService);
 
     layoutService = inject(LayoutService);
 

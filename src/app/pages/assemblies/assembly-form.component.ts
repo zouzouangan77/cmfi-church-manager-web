@@ -103,7 +103,7 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                             <span class="text-xs uppercase font-semibold text-muted-color">Aperçu de l'assemblée</span>
                             <p-tag [value]="initialStatus" [severity]="initialStatus === 'ACTIVE' ? 'success' : 'warn'" />
                         </div>
-                        <div class="text-xl font-semibold">{{ form.name || 'Nom de l\'assemblée' }}</div>
+                        <div class="text-xl font-semibold">{{ form.name || 'Nouvelle assemblée' }}</div>
                         <div class="text-sm text-muted-color">{{ cityName(form.cityId) }} · {{ form.neighborhood || 'Quartier' }}</div>
                         <div class="border-t border-surface-200 dark:border-surface-700 pt-3 flex flex-col gap-2 text-sm">
                             <div class="flex justify-between">

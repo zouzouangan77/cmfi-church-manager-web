@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputTextModule } from 'primeng/inputtext';
@@ -54,7 +55,10 @@ import { AppFloatingConfigurator } from '../../layout/component/app.floatingconf
                                 </div>
                                 <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Forgot password?</span>
                             </div>
-                            <p-button label="Sign In" styleClass="w-full" routerLink="/"></p-button>
+                            <p-button label="Sign In" styleClass="w-full" (onClick)="signIn()"></p-button>
+                        @if (error) {
+                            <div class="text-red-500 text-sm mt-2 text-center">{{ error }}</div>
+                        }
                         </div>
                     </div>
                 </div>
@@ -63,9 +67,19 @@ import { AppFloatingConfigurator } from '../../layout/component/app.floatingconf
     `
 })
 export class Login {
+    private readonly auth = inject(AuthService);
+    private readonly router = inject(Router);
+
     email: string = '';
-
     password: string = '';
-
     checked: boolean = false;
+    error: string = '';
+
+    signIn(): void {
+        this.error = '';
+        this.auth.login(this.email, this.password).subscribe({
+            next: () => this.router.navigate(['/']),
+            error: () => (this.error = 'Identifiants invalides')
+        });
+    }
 }

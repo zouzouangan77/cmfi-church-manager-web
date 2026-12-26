@@ -36,6 +36,7 @@ export class AppMenu {
                     { label: 'Compte rendu prière', icon: 'pi pi-fw pi-clock', routerLink: ['/prayer-slots'] },
                     { label: 'Événements', icon: 'pi pi-fw pi-calendar-plus', routerLink: ['/events'] },
                     { label: 'Évangélisation', icon: 'pi pi-fw pi-megaphone', routerLink: ['/evangelism'] },
+                    { label: 'Finances & Bilans', icon: 'pi pi-fw pi-wallet', routerLink: ['/finance'] },
                     { label: 'Ministères & Affectations', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ministries'] }
                 ]
             },

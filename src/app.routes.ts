@@ -13,6 +13,8 @@ import { PrayerComponent } from './app/pages/prayer/prayer.component';
 import { PrayerFormComponent } from './app/pages/prayer/prayer-form.component';
 import { PrayerSlotsComponent } from './app/pages/prayer/prayer-slots.component';
 import { EventsComponent } from './app/pages/events/events.component';
+import { EvangelismComponent } from './app/pages/evangelism/evangelism.component';
+import { EvangelismCampaignsComponent } from './app/pages/evangelism/evangelism-campaigns.component';
 import { EventFormComponent } from './app/pages/events/event-form.component';
 import { OrganizationsComponent } from './app/pages/organizations/organizations.component';
 import { Documentation } from './app/pages/documentation/documentation';
@@ -40,6 +42,8 @@ export const appRoutes: Routes = [
             { path: 'prayer-slots', component: PrayerSlotsComponent },
             { path: 'events', component: EventsComponent },
             { path: 'events/new', component: EventFormComponent },
+            { path: 'evangelism', component: EvangelismComponent },
+            { path: 'evangelism/campaigns', component: EvangelismCampaignsComponent },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },
             { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }

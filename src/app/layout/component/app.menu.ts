@@ -34,6 +34,7 @@ export class AppMenu {
                     { label: 'Alertes & Visites', icon: 'pi pi-fw pi-heart', routerLink: ['/pastoral-care'] },
                     { label: 'Prières & Témoignages', icon: 'pi pi-fw pi-sparkles', routerLink: ['/prayer'] },
                     { label: 'Compte rendu prière', icon: 'pi pi-fw pi-clock', routerLink: ['/prayer-slots'] },
+                    { label: 'Événements', icon: 'pi pi-fw pi-calendar-plus', routerLink: ['/events'] },
                     { label: 'Ministères & Affectations', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ministries'] }
                 ]
             },

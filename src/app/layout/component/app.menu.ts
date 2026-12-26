@@ -32,6 +32,8 @@ export class AppMenu {
                     { label: 'Membres & Discipulat', icon: 'pi pi-fw pi-users', routerLink: ['/members'] },
                     { label: 'Réunions & Rapports', icon: 'pi pi-fw pi-calendar', routerLink: ['/activities'] },
                     { label: 'Alertes & Visites', icon: 'pi pi-fw pi-heart', routerLink: ['/pastoral-care'] },
+                    { label: 'Prières & Témoignages', icon: 'pi pi-fw pi-sparkles', routerLink: ['/prayer'] },
+                    { label: 'Compte rendu prière', icon: 'pi pi-fw pi-clock', routerLink: ['/prayer-slots'] },
                     { label: 'Ministères & Affectations', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ministries'] }
                 ]
             },

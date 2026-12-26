@@ -9,6 +9,9 @@ import { MembersComponent } from './app/pages/members/members.component';
 import { MemberFormComponent } from './app/pages/members/member-form.component';
 import { MinistriesComponent } from './app/pages/ministries/ministries.component';
 import { PastoralCareComponent } from './app/pages/pastoral-care/pastoral-care.component';
+import { PrayerComponent } from './app/pages/prayer/prayer.component';
+import { PrayerFormComponent } from './app/pages/prayer/prayer-form.component';
+import { PrayerSlotsComponent } from './app/pages/prayer/prayer-slots.component';
 import { OrganizationsComponent } from './app/pages/organizations/organizations.component';
 import { Documentation } from './app/pages/documentation/documentation';
 import { Landing } from './app/pages/landing/landing';
@@ -30,6 +33,9 @@ export const appRoutes: Routes = [
             { path: 'activities', component: ActivitiesComponent },
             { path: 'activities/new', component: ActivityFormComponent },
             { path: 'pastoral-care', component: PastoralCareComponent },
+            { path: 'prayer', component: PrayerComponent },
+            { path: 'prayer/new', component: PrayerFormComponent },
+            { path: 'prayer-slots', component: PrayerSlotsComponent },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },
             { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }

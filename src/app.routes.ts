@@ -8,6 +8,7 @@ import { AssemblyFormComponent } from './app/pages/assemblies/assembly-form.comp
 import { MembersComponent } from './app/pages/members/members.component';
 import { MemberFormComponent } from './app/pages/members/member-form.component';
 import { MinistriesComponent } from './app/pages/ministries/ministries.component';
+import { PastoralCareComponent } from './app/pages/pastoral-care/pastoral-care.component';
 import { OrganizationsComponent } from './app/pages/organizations/organizations.component';
 import { Documentation } from './app/pages/documentation/documentation';
 import { Landing } from './app/pages/landing/landing';
@@ -28,6 +29,7 @@ export const appRoutes: Routes = [
             { path: 'ministries', component: MinistriesComponent },
             { path: 'activities', component: ActivitiesComponent },
             { path: 'activities/new', component: ActivityFormComponent },
+            { path: 'pastoral-care', component: PastoralCareComponent },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },
             { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') }

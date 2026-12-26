@@ -31,6 +31,7 @@ export class AppMenu {
                     { label: 'Assemblées de maison', icon: 'pi pi-fw pi-building', routerLink: ['/assemblies'] },
                     { label: 'Membres & Discipulat', icon: 'pi pi-fw pi-users', routerLink: ['/members'] },
                     { label: 'Réunions & Rapports', icon: 'pi pi-fw pi-calendar', routerLink: ['/activities'] },
+                    { label: 'Alertes & Visites', icon: 'pi pi-fw pi-heart', routerLink: ['/pastoral-care'] },
                     { label: 'Ministères & Affectations', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ministries'] }
                 ]
             },

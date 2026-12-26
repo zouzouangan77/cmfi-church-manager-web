@@ -29,6 +29,10 @@ export class OrganizationService {
         return this.http.post<Organization>('/api/v1/organizations', { name });
     }
 
+    updateOrganization(id: string, name: string): Observable<Organization> {
+        return this.http.put<Organization>(`/api/v1/organizations/${id}`, { name });
+    }
+
     deleteOrganization(id: string): Observable<void> {
         return this.http.delete<void>(`/api/v1/organizations/${id}`);
     }
@@ -39,6 +43,10 @@ export class OrganizationService {
 
     createCity(payload: { organizationId: string; name: string; country: string; isPilot: boolean }): Observable<City> {
         return this.http.post<City>('/api/v1/cities', payload);
+    }
+
+    updateCity(id: string, payload: { organizationId: string; name: string; country: string; isPilot: boolean }): Observable<City> {
+        return this.http.put<City>(`/api/v1/cities/${id}`, payload);
     }
 
     deleteCity(id: string): Observable<void> {

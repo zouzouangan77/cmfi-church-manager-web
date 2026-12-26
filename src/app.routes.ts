@@ -2,7 +2,9 @@ import { Routes } from '@angular/router';
 import { AppLayout } from './app/layout/component/app.layout';
 import { Dashboard } from './app/pages/dashboard/dashboard';
 import { AssembliesComponent } from './app/pages/assemblies/assemblies.component';
+import { AssemblyFormComponent } from './app/pages/assemblies/assembly-form.component';
 import { MembersComponent } from './app/pages/members/members.component';
+import { MemberFormComponent } from './app/pages/members/member-form.component';
 import { MinistriesComponent } from './app/pages/ministries/ministries.component';
 import { OrganizationsComponent } from './app/pages/organizations/organizations.component';
 import { Documentation } from './app/pages/documentation/documentation';
@@ -17,7 +19,10 @@ export const appRoutes: Routes = [
             { path: '', component: Dashboard },
             { path: 'organizations', component: OrganizationsComponent },
             { path: 'assemblies', component: AssembliesComponent },
+            { path: 'assemblies/new', component: AssemblyFormComponent },
             { path: 'members', component: MembersComponent },
+            { path: 'members/new', component: MemberFormComponent },
+            { path: 'members/:id/edit', component: MemberFormComponent },
             { path: 'ministries', component: MinistriesComponent },
             { path: 'uikit', loadChildren: () => import('./app/pages/uikit/uikit.routes') },
             { path: 'documentation', component: Documentation },

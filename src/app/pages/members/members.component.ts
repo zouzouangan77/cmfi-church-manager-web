@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -16,7 +17,7 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
 @Component({
     selector: 'app-members',
     standalone: true,
-    imports: [CommonModule, FormsModule, TableModule, ButtonModule, DialogModule, InputTextModule, TextareaModule, SelectModule, TagModule],
+    imports: [CommonModule, FormsModule, RouterModule, TableModule, ButtonModule, DialogModule, InputTextModule, TextareaModule, SelectModule, TagModule],
     template: `
         <div class="flex flex-col gap-4">
             <!-- En-tête -->
@@ -29,7 +30,7 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                 </div>
                 <div class="flex gap-2">
                     <p-button label="Import en masse" icon="pi pi-upload" severity="secondary" (onClick)="openBulkImport()" />
-                    <p-button label="Ajouter un membre" icon="pi pi-user-plus" (onClick)="openNew()" />
+                    <p-button label="Ajouter un membre" icon="pi pi-user-plus" routerLink="/members/new" />
                 </div>
             </div>
 
@@ -118,7 +119,7 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                                     </div>
                                 </div>
                                 <div class="flex gap-2">
-                                    <p-button label="Modifier" icon="pi pi-pencil" size="small" severity="secondary" (onClick)="openEdit(current)" />
+                                    <p-button label="Modifier" icon="pi pi-pencil" size="small" severity="secondary" [routerLink]="['/members', current.id, 'edit']" />
                                     <p-button label="Passation" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="openHandover(current)" />
                                     <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="remove(current.id)" />
                                 </div>

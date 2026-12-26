@@ -19,7 +19,7 @@ import { City, Organization, OrganizationService } from '../../core/services/org
             <div class="card">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-xl font-semibold m-0">Organisations</h2>
-                    <p-button label="Nouvelle organisation" icon="pi pi-plus" (onClick)="orgDialogVisible = true" />
+                    <p-button label="Nouvelle organisation" icon="pi pi-plus" (onClick)="openNewOrg()" />
                 </div>
                 <p-table [value]="organizations()">
                     <ng-template #header>
@@ -31,7 +31,12 @@ import { City, Organization, OrganizationService } from '../../core/services/org
                     <ng-template #body let-org>
                         <tr>
                             <td class="font-medium">{{ org.name }}</td>
-                            <td><p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeOrg(org.id)" /></td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <p-button icon="pi pi-pencil" size="small" severity="secondary" (onClick)="openEditOrg(org)" />
+                                    <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeOrg(org.id)" />
+                                </div>
+                            </td>
                         </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -61,7 +66,12 @@ import { City, Organization, OrganizationService } from '../../core/services/org
                             <td>
                                 <p-tag [value]="city.isPilot ? 'Pilote' : 'Standard'" [severity]="city.isPilot ? 'info' : 'secondary'" />
                             </td>
-                            <td><p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeCity(city.id)" /></td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <p-button icon="pi pi-pencil" size="small" severity="secondary" (onClick)="openEditCity(city)" />
+                                    <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="removeCity(city.id)" />
+                                </div>
+                            </td>
                         </tr>
                     </ng-template>
                     <ng-template #emptymessage>
@@ -116,6 +126,8 @@ export class OrganizationsComponent implements OnInit {
 
     orgDialogVisible = false;
     cityDialogVisible = false;
+    editingOrgId: string | null = null;
+    editingCityId: string | null = null;
     orgName = '';
     cityForm = { organizationId: '', name: '', country: '', isPilot: true };
 
@@ -128,8 +140,23 @@ export class OrganizationsComponent implements OnInit {
         this.orgService.listCities().subscribe((data) => this.cities.set(data));
     }
 
+    openNewOrg(): void {
+        this.editingOrgId = null;
+        this.orgName = '';
+        this.orgDialogVisible = true;
+    }
+
+    openEditOrg(org: Organization): void {
+        this.editingOrgId = org.id;
+        this.orgName = org.name;
+        this.orgDialogVisible = true;
+    }
+
     saveOrg(): void {
-        this.orgService.createOrganization(this.orgName).subscribe(() => {
+        const req$ = this.editingOrgId
+            ? this.orgService.updateOrganization(this.editingOrgId, this.orgName)
+            : this.orgService.createOrganization(this.orgName);
+        req$.subscribe(() => {
             this.orgName = '';
             this.orgDialogVisible = false;
             this.load();
@@ -137,6 +164,7 @@ export class OrganizationsComponent implements OnInit {
     }
 
     openNewCity(): void {
+        this.editingCityId = null;
         this.cityForm = {
             organizationId: this.organizations()[0]?.id ?? '',
             name: '',
@@ -146,8 +174,22 @@ export class OrganizationsComponent implements OnInit {
         this.cityDialogVisible = true;
     }
 
+    openEditCity(city: City): void {
+        this.editingCityId = city.id;
+        this.cityForm = {
+            organizationId: city.organizationId,
+            name: city.name,
+            country: city.country,
+            isPilot: city.isPilot
+        };
+        this.cityDialogVisible = true;
+    }
+
     saveCity(): void {
-        this.orgService.createCity(this.cityForm).subscribe(() => {
+        const req$ = this.editingCityId
+            ? this.orgService.updateCity(this.editingCityId, this.cityForm)
+            : this.orgService.createCity(this.cityForm);
+        req$.subscribe(() => {
             this.cityDialogVisible = false;
             this.load();
         });

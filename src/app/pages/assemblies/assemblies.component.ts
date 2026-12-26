@@ -62,7 +62,7 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                         size="small"
                         (onClick)="statusFilter.set('SUSPENDED')"
                     />
-                    <p-button label="Créer une assemblée" icon="pi pi-plus" size="small" (onClick)="openNew()" />
+                    <p-button label="Créer une assemblée" icon="pi pi-plus" size="small" routerLink="/assemblies/new" />
                 </div>
             </div>
 

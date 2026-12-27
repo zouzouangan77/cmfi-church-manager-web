@@ -15,13 +15,24 @@ export class AuthService {
     authenticated = signal(!!localStorage.getItem(TOKEN_KEY));
     currentUser = signal<string | null>(this.extractUsername(localStorage.getItem(TOKEN_KEY)));
     pastoralLeadershipId = signal<string | null>(this.extractPastoralLeadershipId(localStorage.getItem(TOKEN_KEY)));
+    roles = signal<string[]>(this.extractRoles(localStorage.getItem(TOKEN_KEY)));
 
     init(): Promise<boolean> {
         const token = localStorage.getItem(TOKEN_KEY);
         this.authenticated.set(!!token);
         this.currentUser.set(this.extractUsername(token));
         this.pastoralLeadershipId.set(this.extractPastoralLeadershipId(token));
+        this.roles.set(this.extractRoles(token));
         return Promise.resolve(true);
+    }
+
+    /** True when no role is required, or when the user has at least one of the given roles. */
+    hasAnyRole(required?: readonly string[] | null): boolean {
+        if (!required || required.length === 0) {
+            return true;
+        }
+        const userRoles = this.roles();
+        return required.some((role) => userRoles.includes(role));
     }
 
     login(username: string, password: string): Observable<void> {
@@ -43,6 +54,7 @@ export class AuthService {
                     this.authenticated.set(true);
                     this.currentUser.set(this.extractUsername(res.access_token));
                     this.pastoralLeadershipId.set(this.extractPastoralLeadershipId(res.access_token));
+                    this.roles.set(this.extractRoles(res.access_token));
                 }),
                 map(() => void 0)
             );
@@ -57,6 +69,7 @@ export class AuthService {
         this.authenticated.set(false);
         this.currentUser.set(null);
         this.pastoralLeadershipId.set(null);
+        this.roles.set([]);
         this.router.navigate(['/auth/login']);
     }
 
@@ -67,6 +80,16 @@ export class AuthService {
             return payload.name || payload.preferred_username || payload.email || null;
         } catch {
             return null;
+        }
+    }
+
+    private extractRoles(token: string | null): string[] {
+        if (!token) return [];
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            return payload.realm_access?.roles ?? [];
+        } catch {
+            return [];
         }
     }
 

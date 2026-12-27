@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
+import { AuthService } from '../../core/auth/auth.service';
+import { ROUTE_ROLES, Role } from '../../core/auth/roles';
 
 @Component({
     selector: 'app-menu',
@@ -19,10 +21,33 @@ import { AppMenuitem } from './app.menuitem';
     </ul> `,
 })
 export class AppMenu {
+    private readonly auth = inject(AuthService);
+
     model: MenuItem[] = [];
 
     ngOnInit() {
-        this.model = [
+        const sections = this.buildModel();
+        // Sakai demo sections (UI Components, Pages, Hierarchy...) are kept for administrators only
+        const allowed = this.auth.hasAnyRole([Role.ADMIN]) ? sections : sections.slice(0, 1);
+        this.model = this.filterByRole(allowed);
+    }
+
+    /** Keeps only the entries the user can access, and drops sections left empty. */
+    private filterByRole(items: MenuItem[]): MenuItem[] {
+        return items
+            .filter((item) => item.visible !== false)
+            .filter((item) => {
+                const link = item.routerLink?.[0] as string | undefined;
+                if (!link) return true;
+                const path = link.replace(/^\//, '').split('/')[0];
+                return this.auth.hasAnyRole(ROUTE_ROLES[link.replace(/^\//, '')] ?? ROUTE_ROLES[path]);
+            })
+            .map((item) => (item.items ? { ...item, items: this.filterByRole(item.items) } : item))
+            .filter((item) => !item.items || item.items.length > 0);
+    }
+
+    private buildModel(): MenuItem[] {
+        return [
             {
                 label: 'Church Manager',
                 items: [
@@ -38,6 +63,7 @@ export class AppMenu {
                     { label: 'Événements', icon: 'pi pi-fw pi-calendar-plus', routerLink: ['/events'] },
                     { label: 'Évangélisation', icon: 'pi pi-fw pi-megaphone', routerLink: ['/evangelism'] },
                     { label: 'Finances & Bilans', icon: 'pi pi-fw pi-wallet', routerLink: ['/finance'] },
+                    { label: 'Saisir une offrande', icon: 'pi pi-fw pi-plus-circle', routerLink: ['/finance/new'], visible: !this.auth.hasAnyRole(ROUTE_ROLES['finance']) },
                     { label: 'Bilans & Rapports', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/reports'] },
                     { label: 'Ministères & Affectations', icon: 'pi pi-fw pi-sitemap', routerLink: ['/ministries'] }
                 ]

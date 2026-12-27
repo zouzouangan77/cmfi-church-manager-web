@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './app/core/auth/auth.guard';
+import { authGuard, roleGuard } from './app/core/auth/auth.guard';
 import { AppLayout } from './app/layout/component/app.layout';
 import { Dashboard } from './app/pages/dashboard/dashboard';
 import { AssembliesComponent } from './app/pages/assemblies/assemblies.component';
@@ -31,6 +31,7 @@ export const appRoutes: Routes = [
         path: '',
         component: AppLayout,
         canActivate: [authGuard],
+        canActivateChild: [roleGuard],
         children: [
             { path: '', component: Dashboard },
             { path: 'organizations', component: OrganizationsComponent },

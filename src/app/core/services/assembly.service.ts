@@ -28,8 +28,12 @@ export interface CreateHouseAssemblyRequest {
 export class AssemblyService {
     private readonly http = inject(HttpClient);
 
-    listAssemblies(): Observable<HouseAssembly[]> {
-        return this.http.get<HouseAssembly[]>('/api/v1/assemblies');
+    listAssemblies(pastoralLeadershipId?: string): Observable<HouseAssembly[]> {
+        const params: Record<string, string> = {};
+        if (pastoralLeadershipId) {
+            params['pastoralLeadershipId'] = pastoralLeadershipId;
+        }
+        return this.http.get<HouseAssembly[]>('/api/v1/assemblies', { params });
     }
 
     createAssembly(request: CreateHouseAssemblyRequest): Observable<HouseAssembly> {

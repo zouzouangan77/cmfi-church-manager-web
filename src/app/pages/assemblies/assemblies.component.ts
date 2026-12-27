@@ -8,6 +8,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
+import { AuthService } from '../../core/auth/auth.service';
 import { AssemblyService, CreateHouseAssemblyRequest, HouseAssembly } from '../../core/services/assembly.service';
 import { Member, MemberService } from '../../core/services/member.service';
 import { City, OrganizationService } from '../../core/services/organization.service';
@@ -229,6 +230,7 @@ export class AssembliesComponent implements OnInit {
     private readonly assemblyService = inject(AssemblyService);
     private readonly orgService = inject(OrganizationService);
     private readonly memberService = inject(MemberService);
+    private readonly authService = inject(AuthService);
 
     assemblies = signal<HouseAssembly[]>([]);
     cities = signal<City[]>([]);
@@ -265,11 +267,13 @@ export class AssembliesComponent implements OnInit {
     ngOnInit(): void {
         this.load();
         this.orgService.listCities().subscribe((data) => this.cities.set(data));
-        this.memberService.listMembers().subscribe((data) => this.members.set(data));
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.memberService.listMembers(leadershipId).subscribe((data) => this.members.set(data));
     }
 
     load(): void {
-        this.assemblyService.listAssemblies().subscribe((data) => {
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.assemblyService.listAssemblies(leadershipId).subscribe((data) => {
             this.assemblies.set(data);
             if (!this.selectedAssembly() && data.length > 0) {
                 this.selectedAssembly.set(data[0]);

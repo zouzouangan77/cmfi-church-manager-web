@@ -14,11 +14,13 @@ export class AuthService {
 
     authenticated = signal(!!localStorage.getItem(TOKEN_KEY));
     currentUser = signal<string | null>(this.extractUsername(localStorage.getItem(TOKEN_KEY)));
+    pastoralLeadershipId = signal<string | null>(this.extractPastoralLeadershipId(localStorage.getItem(TOKEN_KEY)));
 
     init(): Promise<boolean> {
         const token = localStorage.getItem(TOKEN_KEY);
         this.authenticated.set(!!token);
         this.currentUser.set(this.extractUsername(token));
+        this.pastoralLeadershipId.set(this.extractPastoralLeadershipId(token));
         return Promise.resolve(true);
     }
 
@@ -40,6 +42,7 @@ export class AuthService {
                     localStorage.setItem(TOKEN_KEY, res.access_token);
                     this.authenticated.set(true);
                     this.currentUser.set(this.extractUsername(res.access_token));
+                    this.pastoralLeadershipId.set(this.extractPastoralLeadershipId(res.access_token));
                 }),
                 map(() => void 0)
             );
@@ -53,6 +56,7 @@ export class AuthService {
         localStorage.removeItem(TOKEN_KEY);
         this.authenticated.set(false);
         this.currentUser.set(null);
+        this.pastoralLeadershipId.set(null);
         this.router.navigate(['/auth/login']);
     }
 
@@ -61,6 +65,16 @@ export class AuthService {
         try {
             const payload = JSON.parse(atob(token.split('.')[1]));
             return payload.name || payload.preferred_username || payload.email || null;
+        } catch {
+            return null;
+        }
+    }
+
+    private extractPastoralLeadershipId(token: string | null): string | null {
+        if (!token) return null;
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            return payload.pastoral_leadership_id || null;
         } catch {
             return null;
         }

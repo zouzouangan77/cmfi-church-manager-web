@@ -10,6 +10,7 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
 import { forkJoin } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
 import { AssemblyService, HouseAssembly } from '../../core/services/assembly.service';
 import { CreateMemberRequest, Member, MemberService } from '../../core/services/member.service';
 import { MemberAssignment, MinistryService } from '../../core/services/ministry.service';
@@ -250,6 +251,7 @@ export class MembersComponent implements OnInit {
     private readonly memberService = inject(MemberService);
     private readonly assemblyService = inject(AssemblyService);
     private readonly ministryService = inject(MinistryService);
+    private readonly authService = inject(AuthService);
 
     members = signal<Member[]>([]);
     assemblies = signal<HouseAssembly[]>([]);
@@ -301,13 +303,15 @@ export class MembersComponent implements OnInit {
 
     ngOnInit(): void {
         this.load();
-        this.assemblyService.listAssemblies().subscribe((data) => this.assemblies.set(data));
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.assemblyService.listAssemblies(leadershipId).subscribe((data) => this.assemblies.set(data));
         this.ministryService.listAssignments().subscribe((data) => this.assignments.set(data));
     }
 
     load(): void {
         this.loading.set(true);
-        this.memberService.listMembers().subscribe({
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.memberService.listMembers(leadershipId).subscribe({
             next: (data) => {
                 this.members.set(data);
                 if (!this.selectedMember() && data.length > 0) {

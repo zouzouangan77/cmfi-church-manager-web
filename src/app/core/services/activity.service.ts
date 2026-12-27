@@ -36,8 +36,12 @@ export interface CreateActivityRequest {
 export class ActivityService {
     private readonly http = inject(HttpClient);
 
-    listActivities(): Observable<Activity[]> {
-        return this.http.get<Activity[]>('/api/v1/activities');
+    listActivities(pastoralLeadershipId?: string): Observable<Activity[]> {
+        const params: Record<string, string> = {};
+        if (pastoralLeadershipId) {
+            params['pastoralLeadershipId'] = pastoralLeadershipId;
+        }
+        return this.http.get<Activity[]>('/api/v1/activities', { params });
     }
 
     createActivity(request: CreateActivityRequest): Observable<Activity> {

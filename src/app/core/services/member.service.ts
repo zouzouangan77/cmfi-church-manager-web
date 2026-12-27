@@ -27,8 +27,12 @@ export interface CreateMemberRequest {
 export class MemberService {
     private readonly http = inject(HttpClient);
 
-    listMembers(): Observable<Member[]> {
-        return this.http.get<Member[]>('/api/v1/members');
+    listMembers(pastoralLeadershipId?: string): Observable<Member[]> {
+        const params: Record<string, string> = {};
+        if (pastoralLeadershipId) {
+            params['pastoralLeadershipId'] = pastoralLeadershipId;
+        }
+        return this.http.get<Member[]>('/api/v1/members', { params });
     }
 
     createMember(request: CreateMemberRequest): Observable<Member> {

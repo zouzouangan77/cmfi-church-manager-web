@@ -8,6 +8,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
+import { AuthService } from '../../core/auth/auth.service';
 import { Activity, ActivityService, CreateActivityRequest } from '../../core/services/activity.service';
 import { AssemblyService, HouseAssembly } from '../../core/services/assembly.service';
 import { City, OrganizationService } from '../../core/services/organization.service';
@@ -227,6 +228,7 @@ export class ActivitiesComponent implements OnInit {
     private readonly activityService = inject(ActivityService);
     private readonly assemblyService = inject(AssemblyService);
     private readonly orgService = inject(OrganizationService);
+    private readonly authService = inject(AuthService);
 
     activities = signal<Activity[]>([]);
     assemblies = signal<HouseAssembly[]>([]);
@@ -267,12 +269,14 @@ export class ActivitiesComponent implements OnInit {
 
     ngOnInit(): void {
         this.load();
-        this.assemblyService.listAssemblies().subscribe((d) => this.assemblies.set(d));
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.assemblyService.listAssemblies(leadershipId).subscribe((d) => this.assemblies.set(d));
         this.orgService.listCities().subscribe((d) => this.cities.set(d));
     }
 
     load(): void {
-        this.activityService.listActivities().subscribe((data) => {
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.activityService.listActivities(leadershipId).subscribe((data) => {
             this.activities.set(data);
             if (!this.selectedActivity() && data.length > 0) {
                 this.selectedActivity.set(data[0]);

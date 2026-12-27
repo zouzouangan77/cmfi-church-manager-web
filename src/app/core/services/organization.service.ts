@@ -18,9 +18,10 @@ export interface City {
 export interface PastoralLeadership {
     id: string;
     cityId: string;
-    leaderUserId?: string;
-    name: string;
-    status: string;
+    userId: string;
+    roleLabel: string;
+    startDate: string;
+    endDate?: string;
 }
 
 @Injectable({
@@ -65,7 +66,7 @@ export class OrganizationService {
         return this.http.get<PastoralLeadership[]>('/api/v1/pastoral-leaderships');
     }
 
-    createPastoralLeadership(payload: { cityId: string; name: string; leaderUserId?: string }): Observable<PastoralLeadership> {
+    createPastoralLeadership(payload: { cityId: string; userId?: string; roleLabel: string; startDate?: string }): Observable<PastoralLeadership> {
         return this.http.post<PastoralLeadership>('/api/v1/pastoral-leaderships', payload);
     }
 

@@ -27,18 +27,18 @@ import { City, OrganizationService, PastoralLeadership } from '../../core/servic
                 <p-table [value]="leaderships()" [tableStyle]="{ 'min-width': '40rem' }">
                     <ng-template #header>
                         <tr>
-                            <th>Nom</th>
+                            <th>Nom / Rôle</th>
                             <th>Ville</th>
-                            <th>Statut</th>
+                            <th>Début</th>
                             <th>ID</th>
                             <th style="width: 6rem">Actions</th>
                         </tr>
                     </ng-template>
                     <ng-template #body let-item>
                         <tr>
-                            <td class="font-medium">{{ item.name }}</td>
+                            <td class="font-medium">{{ item.roleLabel }}</td>
                             <td>{{ cityName(item.cityId) }}</td>
-                            <td><p-tag [value]="item.status || 'ACTIVE'" severity="success" /></td>
+                            <td>{{ item.startDate }}</td>
                             <td class="text-xs text-muted-color">{{ item.id }}</td>
                             <td>
                                 <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="remove(item.id)" />
@@ -58,7 +58,7 @@ import { City, OrganizationService, PastoralLeadership } from '../../core/servic
             <div class="flex flex-col gap-4 pt-2">
                 <div>
                     <label class="block font-medium mb-1">Nom du dirigeant / couple pastoral *</label>
-                    <input pInputText [(ngModel)]="form.name" class="w-full" placeholder="Ex: Couple Jean & Marie Dupont" />
+                    <input pInputText [(ngModel)]="form.roleLabel" class="w-full" placeholder="Ex: Couple Jean & Marie Dupont" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Ville *</label>
@@ -67,7 +67,7 @@ import { City, OrganizationService, PastoralLeadership } from '../../core/servic
             </div>
             <ng-template #footer>
                 <p-button label="Annuler" severity="secondary" (onClick)="dialogVisible = false" />
-                <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [disabled]="!form.name || !form.cityId" />
+                <p-button label="Enregistrer" icon="pi pi-check" (onClick)="save()" [disabled]="!form.roleLabel || !form.cityId" />
             </ng-template>
         </p-dialog>
     `
@@ -78,7 +78,7 @@ export class PastoralLeadershipsComponent implements OnInit {
     leaderships = signal<PastoralLeadership[]>([]);
     cities = signal<City[]>([]);
     dialogVisible = false;
-    form = { name: '', cityId: '' };
+    form = { roleLabel: '', cityId: '' };
 
     ngOnInit(): void {
         this.load();
@@ -99,7 +99,7 @@ export class PastoralLeadershipsComponent implements OnInit {
     }
 
     openDialog(): void {
-        this.form = { name: '', cityId: this.cities()[0]?.id ?? '' };
+        this.form = { roleLabel: '', cityId: this.cities()[0]?.id ?? '' };
         this.dialogVisible = true;
     }
 

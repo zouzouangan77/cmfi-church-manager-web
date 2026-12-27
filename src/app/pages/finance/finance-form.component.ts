@@ -8,6 +8,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
+import { AuthService } from '../../core/auth/auth.service';
+import { ROUTE_ROLES } from '../../core/auth/roles';
 import { FinancialCategory } from './finance.component';
 
 @Component({
@@ -114,6 +116,7 @@ import { FinancialCategory } from './finance.component';
 export class FinanceFormComponent implements OnInit {
     private readonly http = inject(HttpClient);
     private readonly router = inject(Router);
+    private readonly auth = inject(AuthService);
 
     categories = signal<FinancialCategory[]>([]);
 
@@ -145,7 +148,8 @@ export class FinanceFormComponent implements OnInit {
 
     save(): void {
         this.http.post('/api/v1/finance/transactions', this.form).subscribe(() => {
-            this.router.navigate(['/finance']);
+            const target = this.auth.hasAnyRole(ROUTE_ROLES['finance']) ? '/finance' : '/';
+            this.router.navigate([target]);
         });
     }
 }

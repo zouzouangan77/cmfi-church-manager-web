@@ -48,7 +48,7 @@ import { City, OrganizationService, PastoralLeadership } from '../../core/servic
                             </div>
                             <div>
                                 <label class="block font-medium mb-1">Dirigeant de localité</label>
-                                <p-select [options]="leaderships()" [(ngModel)]="form.pastoralLeadershipId" optionLabel="name" optionValue="id" [showClear]="true" placeholder="Choisir un dirigeant" class="w-full" />
+                                <p-select [options]="leaderships()" [(ngModel)]="form.pastoralLeadershipId" optionLabel="roleLabel" optionValue="id" [showClear]="true" placeholder="Choisir un dirigeant" class="w-full" />
                             </div>
                             <div>
                                 <label class="block font-medium mb-1">Quartier / Secteur</label>

@@ -6,6 +6,8 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
+import { AuthService } from '../../core/auth/auth.service';
+import { Role } from '../../core/auth/roles';
 import { Member, MemberService } from '../../core/services/member.service';
 import { AbsenceAlert, PastoralCareService, PastoralVisit } from '../../core/services/pastoral-care.service';
 
@@ -86,11 +88,12 @@ import { AbsenceAlert, PastoralCareService, PastoralVisit } from '../../core/ser
                                     </div>
                                     <div class="text-sm text-muted-color mt-1">{{ current.consecutiveAbsences }} absences consécutives</div>
                                 </div>
-                                @if (current.status !== 'RESOLVED') {
+                                @if (current.status !== 'RESOLVED' && canManageVisits) {
                                     <p-button label="Marquer résolue" icon="pi pi-check" size="small" (onClick)="resolve(current.id)" />
                                 }
                             </div>
 
+                            @if (canManageVisits) {
                             <!-- Historique des visites -->
                             <div>
                                 <div class="font-semibold mb-2">Historique des visites & contacts ({{ selectedVisits().length }})</div>
@@ -134,6 +137,7 @@ import { AbsenceAlert, PastoralCareService, PastoralVisit } from '../../core/ser
                                     <p-button label="Enregistrer la visite" icon="pi pi-save" (onClick)="saveVisit(current)" />
                                 </div>
                             </div>
+                            }
                         </div>
                     } @else {
                         <div class="card text-center py-12 text-muted-color">
@@ -148,6 +152,9 @@ import { AbsenceAlert, PastoralCareService, PastoralVisit } from '../../core/ser
 export class PastoralCareComponent implements OnInit {
     private readonly pastoralService = inject(PastoralCareService);
     private readonly memberService = inject(MemberService);
+    private readonly auth = inject(AuthService);
+
+    readonly canManageVisits = this.auth.hasAnyRole([Role.PASTOR, Role.ASSEMBLY]);
 
     alerts = signal<AbsenceAlert[]>([]);
     visits = signal<PastoralVisit[]>([]);
@@ -201,7 +208,9 @@ export class PastoralCareComponent implements OnInit {
             this.alerts.set(d);
             if (!this.selectedAlert() && d.length > 0) this.selectedAlert.set(d[0]);
         });
-        this.pastoralService.listVisits().subscribe((d) => this.visits.set(d));
+        if (this.canManageVisits) {
+            this.pastoralService.listVisits().subscribe((d) => this.visits.set(d));
+        }
     }
 
     countByStatus(status: string): number {

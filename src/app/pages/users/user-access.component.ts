@@ -199,6 +199,7 @@ export class UserAccessComponent implements OnInit {
         { value: Role.PASTOR, label: 'Dirigeant de localité (PASTORAL_COUPLE)' },
         { value: Role.SECRETARY, label: 'Secrétaire de localité (CITY_SECRETARY)' },
         { value: Role.ASSEMBLY, label: 'Responsable d\'assemblée (ASSEMBLY_LEADER)' },
+        { value: Role.REPORTER, label: 'Rapporteur d\'assemblée (ASSEMBLY_REPORTER)' },
         { value: Role.TREASURER, label: 'Trésorier (TREASURER)' },
         { value: Role.MINISTRY, label: 'Responsable de ministère (MINISTRY_LEADER)' },
         { value: Role.EVENTS, label: 'Coordinateur d\'événements (EVENT_COORDINATOR)' }

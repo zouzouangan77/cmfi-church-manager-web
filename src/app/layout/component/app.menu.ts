@@ -55,6 +55,7 @@ export class AppMenu {
                     { label: 'Organisations & Villes', icon: 'pi pi-fw pi-globe', routerLink: ['/organizations'] },
                     { label: 'Assemblées de maison', icon: 'pi pi-fw pi-building', routerLink: ['/assemblies'] },
                     { label: 'Dirigeants de localité', icon: 'pi pi-fw pi-shield', routerLink: ['/leaderships'] },
+                    { label: 'Gestion des accès', icon: 'pi pi-fw pi-key', routerLink: ['/users'] },
                     { label: 'Membres & Discipulat', icon: 'pi pi-fw pi-users', routerLink: ['/members'] },
                     { label: 'Réunions & Rapports', icon: 'pi pi-fw pi-calendar', routerLink: ['/activities'] },
                     { label: 'Alertes & Visites', icon: 'pi pi-fw pi-heart', routerLink: ['/pastoral-care'] },

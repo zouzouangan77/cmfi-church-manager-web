@@ -23,6 +23,7 @@ const { ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, TREASURER, MINISTRY, EVE
 export const ROUTE_ROLES: Record<string, RoleName[]> = {
     organizations: [ADMIN, MISSIONARY],
     leaderships: [ADMIN, MISSIONARY],
+    users: [ADMIN, MISSIONARY, PASTOR],
     assemblies: [ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY],
     'assemblies/new': [ADMIN, PASTOR],
     members: [ADMIN, MISSIONARY, PASTOR, SECRETARY, ASSEMBLY, MINISTRY, MEMBER],

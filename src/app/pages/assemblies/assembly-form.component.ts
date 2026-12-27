@@ -7,7 +7,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
 import { AssemblyService, CreateHouseAssemblyRequest } from '../../core/services/assembly.service';
-import { City, OrganizationService } from '../../core/services/organization.service';
+import { City, OrganizationService, PastoralLeadership } from '../../core/services/organization.service';
 
 @Component({
     selector: 'app-assembly-form',
@@ -46,7 +46,11 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                                 <label class="block font-medium mb-1">Ville de rattachement *</label>
                                 <p-select [options]="cities()" [(ngModel)]="form.cityId" optionLabel="name" optionValue="id" placeholder="Choisir une ville" class="w-full" />
                             </div>
-                            <div class="md:col-span-2">
+                            <div>
+                                <label class="block font-medium mb-1">Dirigeant de localité</label>
+                                <p-select [options]="leaderships()" [(ngModel)]="form.pastoralLeadershipId" optionLabel="name" optionValue="id" [showClear]="true" placeholder="Choisir un dirigeant" class="w-full" />
+                            </div>
+                            <div>
                                 <label class="block font-medium mb-1">Quartier / Secteur</label>
                                 <input pInputText [(ngModel)]="form.neighborhood" class="w-full" placeholder="Ex: Sotteville-lès-Rouen" />
                             </div>
@@ -136,6 +140,7 @@ export class AssemblyFormComponent implements OnInit {
     private readonly router = inject(Router);
 
     cities = signal<City[]>([]);
+    leaderships = signal<PastoralLeadership[]>([]);
     initialStatus: 'ACTIVE' | 'DEVELOPING' = 'ACTIVE';
 
     form: CreateHouseAssemblyRequest = {
@@ -154,6 +159,7 @@ export class AssemblyFormComponent implements OnInit {
                 this.form.cityId = data[0].id;
             }
         });
+        this.orgService.listPastoralLeaderships().subscribe((data) => this.leaderships.set(data));
     }
 
     cityName(id?: string): string {

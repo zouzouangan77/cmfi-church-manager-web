@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 export interface HouseAssembly {
     id: string;
     cityId: string;
+    pastoralLeadershipId?: string;
     name: string;
     neighborhood?: string;
     meetingPlace?: string;
@@ -15,6 +16,7 @@ export interface HouseAssembly {
 
 export interface CreateHouseAssemblyRequest {
     cityId: string;
+    pastoralLeadershipId?: string;
     name: string;
     neighborhood?: string;
     meetingPlace?: string;

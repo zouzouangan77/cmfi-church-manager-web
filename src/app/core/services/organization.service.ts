@@ -15,6 +15,14 @@ export interface City {
     isPilot: boolean;
 }
 
+export interface PastoralLeadership {
+    id: string;
+    cityId: string;
+    leaderUserId?: string;
+    name: string;
+    status: string;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -51,5 +59,17 @@ export class OrganizationService {
 
     deleteCity(id: string): Observable<void> {
         return this.http.delete<void>(`/api/v1/cities/${id}`);
+    }
+
+    listPastoralLeaderships(): Observable<PastoralLeadership[]> {
+        return this.http.get<PastoralLeadership[]>('/api/v1/pastoral-leaderships');
+    }
+
+    createPastoralLeadership(payload: { cityId: string; name: string; leaderUserId?: string }): Observable<PastoralLeadership> {
+        return this.http.post<PastoralLeadership>('/api/v1/pastoral-leaderships', payload);
+    }
+
+    deletePastoralLeadership(id: string): Observable<void> {
+        return this.http.delete<void>(`/api/v1/pastoral-leaderships/${id}`);
     }
 }

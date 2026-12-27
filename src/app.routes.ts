@@ -3,6 +3,7 @@ import { authGuard } from './app/core/auth/auth.guard';
 import { AppLayout } from './app/layout/component/app.layout';
 import { Dashboard } from './app/pages/dashboard/dashboard';
 import { AssembliesComponent } from './app/pages/assemblies/assemblies.component';
+import { PastoralLeadershipsComponent } from './app/pages/assemblies/pastoral-leaderships.component';
 import { ActivitiesComponent } from './app/pages/activities/activities.component';
 import { ActivityFormComponent } from './app/pages/activities/activity-form.component';
 import { AssemblyFormComponent } from './app/pages/assemblies/assembly-form.component';
@@ -35,6 +36,7 @@ export const appRoutes: Routes = [
             { path: 'organizations', component: OrganizationsComponent },
             { path: 'assemblies', component: AssembliesComponent },
             { path: 'assemblies/new', component: AssemblyFormComponent },
+            { path: 'leaderships', component: PastoralLeadershipsComponent },
             { path: 'members', component: MembersComponent },
             { path: 'members/new', component: MemberFormComponent },
             { path: 'members/:id/edit', component: MemberFormComponent },

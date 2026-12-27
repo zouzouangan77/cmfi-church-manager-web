@@ -188,7 +188,8 @@ export class MemberFormComponent implements OnInit {
         { value: 'NEW_CONTACT', label: 'Nouveau contact', desc: 'Premier accueil' },
         { value: 'INTEGRATED', label: 'Intégré(e)', desc: 'Vie d\'assemblée' },
         { value: 'MEMBER', label: 'Membre', desc: 'Engagement acté' },
-        { value: 'LEADER', label: 'Responsable', desc: 'Charge pastorale' }
+        { value: 'LEADER', label: 'Responsable', desc: 'Charge pastorale' },
+        { value: 'BACKSLIDDEN', label: 'Rétrograde', desc: 'Suivi pastoral requis' }
     ];
 
     ngOnInit(): void {

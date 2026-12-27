@@ -60,6 +60,7 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                     <p-button [label]="'Membres (' + countByStatus('MEMBER') + ')'" size="small" [severity]="statusFilter() === 'MEMBER' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('MEMBER')" />
                     <p-button [label]="'Intégrés (' + countByStatus('INTEGRATED') + ')'" size="small" [severity]="statusFilter() === 'INTEGRATED' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('INTEGRATED')" />
                     <p-button [label]="'Nouveaux contacts (' + countByStatus('NEW_CONTACT') + ')'" size="small" [severity]="statusFilter() === 'NEW_CONTACT' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('NEW_CONTACT')" />
+                    <p-button [label]="'Rétrogrades (' + countByStatus('BACKSLIDDEN') + ')'" size="small" [severity]="statusFilter() === 'BACKSLIDDEN' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('BACKSLIDDEN')" />
                 </div>
             </div>
 
@@ -270,7 +271,7 @@ export class MembersComponent implements OnInit {
     handoverVisible = false;
     bulkVisible = false;
     editingId: string | null = null;
-    statuses = ['NEW_CONTACT', 'INTEGRATED', 'MEMBER', 'LEADER', 'FORMER_MEMBER'];
+    statuses = ['NEW_CONTACT', 'INTEGRATED', 'MEMBER', 'LEADER', 'BACKSLIDDEN', 'FORMER_MEMBER'];
 
     form: CreateMemberRequest = { firstName: '', lastName: '', currentAssemblyId: '', ecclesiasticalStatus: 'NEW_CONTACT' };
     handoverForm = { memberId: '', newDisciplerId: '', reason: '' };
@@ -331,11 +332,12 @@ export class MembersComponent implements OnInit {
         return this.members().filter((m) => m.ecclesiasticalStatus === status).length;
     }
 
-    statusSeverity(status: string): 'success' | 'info' | 'warn' | 'secondary' {
+    statusSeverity(status: string): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
         switch (status) {
             case 'LEADER': return 'success';
             case 'MEMBER': return 'info';
             case 'NEW_CONTACT': return 'warn';
+            case 'BACKSLIDDEN': return 'danger';
             default: return 'secondary';
         }
     }

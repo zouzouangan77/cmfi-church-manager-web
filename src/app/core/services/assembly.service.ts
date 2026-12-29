@@ -4,6 +4,12 @@ import { Observable } from 'rxjs';
 
 import { PageResult } from './user-access.service';
 
+export interface AssemblyStaff {
+    name: string;
+    email?: string;
+    roles: string[];
+}
+
 export interface HouseAssembly {
     id: string;
     cityId: string;
@@ -42,6 +48,8 @@ export class AssemblyService {
 
     searchAssemblies(options: {
         pastoralLeadershipId?: string;
+        cityId?: string;
+        status?: string;
         q?: string;
         page?: number;
         size?: number;
@@ -51,8 +59,14 @@ export class AssemblyService {
             size: String(options.size ?? 10)
         };
         if (options.pastoralLeadershipId) params['pastoralLeadershipId'] = options.pastoralLeadershipId;
+        if (options.cityId && options.cityId !== 'ALL') params['cityId'] = options.cityId;
+        if (options.status && options.status !== 'ALL') params['status'] = options.status;
         if (options.q) params['q'] = options.q;
         return this.http.get<PageResult<HouseAssembly>>('/api/v1/assemblies/search', { params });
+    }
+
+    listAssemblyStaff(assemblyId: string): Observable<AssemblyStaff[]> {
+        return this.http.get<AssemblyStaff[]>(`/api/v1/assemblies/${assemblyId}/staff`);
     }
 
     createAssembly(request: CreateHouseAssemblyRequest): Observable<HouseAssembly> {

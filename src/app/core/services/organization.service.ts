@@ -7,6 +7,7 @@ import { PageResult } from './user-access.service';
 export interface Organization {
     id: string;
     name: string;
+    country?: string;
 }
 
 export interface City {
@@ -36,12 +37,12 @@ export class OrganizationService {
         return this.http.get<Organization[]>('/api/v1/organizations');
     }
 
-    createOrganization(name: string): Observable<Organization> {
-        return this.http.post<Organization>('/api/v1/organizations', { name });
+    createOrganization(name: string, country?: string): Observable<Organization> {
+        return this.http.post<Organization>('/api/v1/organizations', { name, country });
     }
 
-    updateOrganization(id: string, name: string): Observable<Organization> {
-        return this.http.put<Organization>(`/api/v1/organizations/${id}`, { name });
+    updateOrganization(id: string, name: string, country?: string): Observable<Organization> {
+        return this.http.put<Organization>(`/api/v1/organizations/${id}`, { name, country });
     }
 
     deleteOrganization(id: string): Observable<void> {

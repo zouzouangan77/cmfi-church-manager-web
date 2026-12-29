@@ -8,6 +8,8 @@ export interface Member {
     id: string;
     firstName: string;
     lastName: string;
+    phone?: string;
+    address?: string;
     currentAssemblyId: string;
     currentDisciplerId?: string;
     ecclesiasticalStatus: string;
@@ -40,6 +42,7 @@ export class MemberService {
     searchMembers(options: {
         pastoralLeadershipId?: string;
         assemblyId?: string;
+        cityId?: string;
         q?: string;
         status?: string;
         page?: number;
@@ -49,8 +52,11 @@ export class MemberService {
             page: String(options.page ?? 0),
             size: String(options.size ?? 10)
         };
-        if (options.pastoralLeadershipId) params['pastoralLeadershipId'] = options.pastoralLeadershipId;
+        if (options.pastoralLeadershipId && options.pastoralLeadershipId !== 'ALL') {
+            params['pastoralLeadershipId'] = options.pastoralLeadershipId;
+        }
         if (options.assemblyId && options.assemblyId !== 'ALL') params['assemblyId'] = options.assemblyId;
+        if (options.cityId && options.cityId !== 'ALL') params['cityId'] = options.cityId;
         if (options.q) params['q'] = options.q;
         if (options.status && options.status !== 'ALL') params['status'] = options.status;
         return this.http.get<PageResult<Member>>('/api/v1/members/search', { params });

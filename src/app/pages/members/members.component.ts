@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ROUTE_ROLES, Role } from '../../core/auth/roles';
+import { City, OrganizationService, PastoralLeadership } from '../../core/services/organization.service';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -29,10 +31,12 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                         {{ members().length }} personnes répertoriées dans {{ assemblies().length }} assemblées · Suivi individuel et discipulat
                     </p>
                 </div>
-                <div class="flex gap-2">
-                    <p-button label="Import en masse" icon="pi pi-upload" severity="secondary" (onClick)="openBulkImport()" />
-                    <p-button label="Ajouter un membre" icon="pi pi-user-plus" routerLink="/members/new" />
-                </div>
+                @if (canManageMembers) {
+                    <div class="flex gap-2">
+                        <p-button label="Import en masse" icon="pi pi-upload" severity="secondary" (onClick)="openBulkImport()" />
+                        <p-button label="Ajouter un membre" icon="pi pi-user-plus" routerLink="/members/new" />
+                    </div>
+                }
             </div>
 
             <!-- Barre de recherche et filtres -->
@@ -50,8 +54,24 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                         (ngModelChange)="onFilterChange()"
                         optionLabel="label"
                         optionValue="id"
-                        class="w-full md:w-64"
+                        class="w-full md:w-56"
                     />
+                    @if (isMissionary) {
+                        <p-select appendTo="body" [options]="cityFilterOptions()"
+                            [(ngModel)]="selectedCityFilter"
+                            (ngModelChange)="onFilterChange()"
+                            optionLabel="label"
+                            optionValue="id"
+                            class="w-full md:w-48"
+                        />
+                        <p-select appendTo="body" [options]="leadershipFilterOptions()"
+                            [(ngModel)]="selectedLeadershipFilter"
+                            (ngModelChange)="onFilterChange()"
+                            optionLabel="label"
+                            optionValue="id"
+                            class="w-full md:w-56"
+                        />
+                    }
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <p-button [label]="'Tous (' + members().length + ')'" size="small" [severity]="statusFilter() === 'ALL' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('ALL')" />
@@ -127,11 +147,13 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                                         </div>
                                     </div>
                                 </div>
-                                <div class="flex gap-2">
-                                    <p-button label="Modifier" icon="pi pi-pencil" size="small" severity="secondary" [routerLink]="['/members', current.id, 'edit']" />
-                                    <p-button label="Passation" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="openHandover(current)" />
-                                    <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="remove(current.id)" />
-                                </div>
+                                @if (canManageMembers) {
+                                    <div class="flex gap-2">
+                                        <p-button label="Modifier" icon="pi pi-pencil" size="small" severity="secondary" [routerLink]="['/members', current.id, 'edit']" />
+                                        <p-button label="Passation" icon="pi pi-arrow-right-arrow-left" size="small" severity="secondary" (onClick)="openHandover(current)" />
+                                        <p-button icon="pi pi-trash" size="small" severity="danger" (onClick)="remove(current.id)" />
+                                    </div>
+                                }
                             </div>
 
                             <!-- Infos -->
@@ -143,6 +165,14 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                                 <div class="p-3 rounded-lg bg-surface-100 dark:bg-surface-800">
                                     <div class="text-xs uppercase text-muted-color font-semibold mb-1">Assemblée active</div>
                                     <div class="font-medium">{{ assemblyName(current.currentAssemblyId) }}</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-surface-100 dark:bg-surface-800">
+                                    <div class="text-xs uppercase text-muted-color font-semibold mb-1">Téléphone</div>
+                                    <div class="font-medium">{{ current.phone || 'Non renseigné' }}</div>
+                                </div>
+                                <div class="p-3 rounded-lg bg-surface-100 dark:bg-surface-800">
+                                    <div class="text-xs uppercase text-muted-color font-semibold mb-1">Lieu d'habitation</div>
+                                    <div class="font-medium">{{ current.address || 'Non renseigné' }}</div>
                                 </div>
                             </div>
 
@@ -259,7 +289,27 @@ export class MembersComponent implements OnInit {
     private readonly memberService = inject(MemberService);
     private readonly assemblyService = inject(AssemblyService);
     private readonly ministryService = inject(MinistryService);
+    private readonly orgService = inject(OrganizationService);
     private readonly authService = inject(AuthService);
+    private readonly route = inject(ActivatedRoute);
+
+    readonly canManageMembers = this.authService.hasAnyRole(ROUTE_ROLES['members/new']);
+    readonly isMissionary = this.authService.hasAnyRole([Role.MISSIONARY]);
+
+    cities = signal<City[]>([]);
+    leaderships = signal<PastoralLeadership[]>([]);
+    selectedCityFilter = 'ALL';
+    selectedLeadershipFilter = 'ALL';
+
+    cityFilterOptions = computed(() => [
+        { id: 'ALL', label: `Toutes les villes (${this.cities().length})` },
+        ...this.cities().map((c) => ({ id: c.id, label: c.name }))
+    ]);
+
+    leadershipFilterOptions = computed(() => [
+        { id: 'ALL', label: `Tous les dirigeants (${this.leaderships().length})` },
+        ...this.leaderships().map((l) => ({ id: l.id, label: l.roleLabel }))
+    ]);
 
     members = signal<Member[]>([]);
     pagedMembers = signal<Member[]>([]);
@@ -314,10 +364,18 @@ export class MembersComponent implements OnInit {
     });
 
     ngOnInit(): void {
+        const asmParam = this.route.snapshot.queryParamMap.get('assemblyId');
+        if (asmParam) {
+            this.selectedAssemblyFilter = asmParam;
+        }
         this.load();
         const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
         this.assemblyService.listAssemblies(leadershipId).subscribe((data) => this.assemblies.set(data));
         this.ministryService.listAssignments().subscribe((data) => this.assignments.set(data));
+        if (this.isMissionary) {
+            this.orgService.listCities().subscribe((d) => this.cities.set(d));
+            this.orgService.listPastoralLeaderships().subscribe((d) => this.leaderships.set(d));
+        }
     }
 
     load(): void {
@@ -330,11 +388,14 @@ export class MembersComponent implements OnInit {
 
     loadPage(): void {
         this.loading.set(true);
-        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        const leadershipId = this.isMissionary
+            ? this.selectedLeadershipFilter
+            : (this.authService.pastoralLeadershipId() ?? undefined);
         this.memberService
             .searchMembers({
                 pastoralLeadershipId: leadershipId,
                 assemblyId: this.selectedAssemblyFilter,
+                cityId: this.selectedCityFilter,
                 q: this.searchQuery,
                 status: this.statusFilter(),
                 page: this.currentPage,
@@ -344,8 +405,10 @@ export class MembersComponent implements OnInit {
                 next: (res) => {
                     this.pagedMembers.set(res.items);
                     this.totalRecords.set(res.total);
-                    if (!this.selectedMember() && res.items.length > 0) {
+                    if (res.items.length > 0 && (!this.selectedMember() || !res.items.some((m) => m.id === this.selectedMember()?.id))) {
                         this.selectedMember.set(res.items[0]);
+                    } else if (res.items.length === 0) {
+                        this.selectedMember.set(null);
                     }
                     this.loading.set(false);
                 },

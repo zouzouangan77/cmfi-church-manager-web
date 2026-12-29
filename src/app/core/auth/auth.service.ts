@@ -14,14 +14,18 @@ export class AuthService {
 
     authenticated = signal(!!localStorage.getItem(TOKEN_KEY));
     currentUser = signal<string | null>(this.extractUsername(localStorage.getItem(TOKEN_KEY)));
+    userId = signal<string | null>(this.extractClaim(localStorage.getItem(TOKEN_KEY), 'sub'));
     pastoralLeadershipId = signal<string | null>(this.extractPastoralLeadershipId(localStorage.getItem(TOKEN_KEY)));
+    countryId = signal<string | null>(this.extractClaim(localStorage.getItem(TOKEN_KEY), 'country_id'));
     roles = signal<string[]>(this.extractRoles(localStorage.getItem(TOKEN_KEY)));
 
     init(): Promise<boolean> {
         const token = localStorage.getItem(TOKEN_KEY);
         this.authenticated.set(!!token);
         this.currentUser.set(this.extractUsername(token));
+        this.userId.set(this.extractClaim(token, 'sub'));
         this.pastoralLeadershipId.set(this.extractPastoralLeadershipId(token));
+        this.countryId.set(this.extractClaim(token, 'country_id'));
         this.roles.set(this.extractRoles(token));
         return Promise.resolve(true);
     }
@@ -53,7 +57,9 @@ export class AuthService {
                     localStorage.setItem(TOKEN_KEY, res.access_token);
                     this.authenticated.set(true);
                     this.currentUser.set(this.extractUsername(res.access_token));
+                    this.userId.set(this.extractClaim(res.access_token, 'sub'));
                     this.pastoralLeadershipId.set(this.extractPastoralLeadershipId(res.access_token));
+                    this.countryId.set(this.extractClaim(res.access_token, 'country_id'));
                     this.roles.set(this.extractRoles(res.access_token));
                 }),
                 map(() => void 0)
@@ -68,7 +74,9 @@ export class AuthService {
         localStorage.removeItem(TOKEN_KEY);
         this.authenticated.set(false);
         this.currentUser.set(null);
+        this.userId.set(null);
         this.pastoralLeadershipId.set(null);
+        this.countryId.set(null);
         this.roles.set([]);
         this.router.navigate(['/auth/login']);
     }
@@ -94,10 +102,14 @@ export class AuthService {
     }
 
     private extractPastoralLeadershipId(token: string | null): string | null {
+        return this.extractClaim(token, 'pastoral_leadership_id');
+    }
+
+    private extractClaim(token: string | null, claim: string): string | null {
         if (!token) return null;
         try {
             const payload = JSON.parse(atob(token.split('.')[1]));
-            return payload.pastoral_leadership_id || null;
+            return payload[claim] || null;
         } catch {
             return null;
         }

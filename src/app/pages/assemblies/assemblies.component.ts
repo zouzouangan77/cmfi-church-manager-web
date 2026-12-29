@@ -6,12 +6,13 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { AuthService } from '../../core/auth/auth.service';
-import { AssemblyService, CreateHouseAssemblyRequest, HouseAssembly } from '../../core/services/assembly.service';
+import { ROUTE_ROLES, Role } from '../../core/auth/roles';
+import { AssemblyService, AssemblyStaff, CreateHouseAssemblyRequest, HouseAssembly } from '../../core/services/assembly.service';
 import { Member, MemberService } from '../../core/services/member.service';
-import { City, OrganizationService } from '../../core/services/organization.service';
+import { City, OrganizationService, PastoralLeadership } from '../../core/services/organization.service';
 
 @Component({
     selector: 'app-assemblies',
@@ -31,39 +32,52 @@ import { City, OrganizationService } from '../../core/services/organization.serv
 
             <!-- Barre supérieure : Recherche + Filtres + Création -->
             <div class="card !p-4 flex flex-wrap items-center justify-between gap-3">
-                <input
-                    pInputText
-                    [(ngModel)]="searchQuery"
-                    (ngModelChange)="onSearchChange()"
-                    placeholder="Rechercher une assemblée, un quartier..."
-                    class="w-full md:w-72"
-                />
+                <div class="flex flex-wrap items-center gap-3">
+                    <input
+                        pInputText
+                        [(ngModel)]="searchQuery"
+                        (ngModelChange)="onSearchChange()"
+                        placeholder="Rechercher une assemblée, un quartier..."
+                        class="w-full md:w-72"
+                    />
+                    <p-select
+                        appendTo="body"
+                        [options]="cityFilterOptions()"
+                        [(ngModel)]="selectedCityId"
+                        (ngModelChange)="onSearchChange()"
+                        optionLabel="label"
+                        optionValue="id"
+                        class="w-full md:w-56"
+                    />
+                </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <p-button
                         [label]="'Toutes (' + assemblies().length + ')'"
                         [severity]="statusFilter() === 'ALL' ? 'primary' : 'secondary'"
                         size="small"
-                        (onClick)="statusFilter.set('ALL')"
+                        (onClick)="setStatusFilter('ALL')"
                     />
                     <p-button
                         [label]="'Actives (' + countByStatus('ACTIVE') + ')'"
                         [severity]="statusFilter() === 'ACTIVE' ? 'primary' : 'secondary'"
                         size="small"
-                        (onClick)="statusFilter.set('ACTIVE')"
+                        (onClick)="setStatusFilter('ACTIVE')"
                     />
                     <p-button
                         [label]="'En développement (' + countByStatus('DEVELOPING') + ')'"
                         [severity]="statusFilter() === 'DEVELOPING' ? 'primary' : 'secondary'"
                         size="small"
-                        (onClick)="statusFilter.set('DEVELOPING')"
+                        (onClick)="setStatusFilter('DEVELOPING')"
                     />
                     <p-button
                         [label]="'Suspendues (' + countByStatus('SUSPENDED') + ')'"
                         [severity]="statusFilter() === 'SUSPENDED' ? 'primary' : 'secondary'"
                         size="small"
-                        (onClick)="statusFilter.set('SUSPENDED')"
+                        (onClick)="setStatusFilter('SUSPENDED')"
                     />
-                    <p-button label="Créer une assemblée" icon="pi pi-plus" size="small" routerLink="/assemblies/new" />
+                    @if (canCreateAssembly) {
+                        <p-button label="Créer une assemblée" icon="pi pi-plus" size="small" routerLink="/assemblies/new" />
+                    }
                 </div>
             </div>
 
@@ -121,7 +135,7 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                                 </div>
                             </div>
 
-                            <!-- Lieu & Horaires -->
+                            <!-- Lieu & Horaires + Gouvernance -->
                             <div class="p-4 rounded-lg bg-surface-100 dark:bg-surface-800 grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <div class="text-xs uppercase text-muted-color font-semibold mb-1">Lieu habituel & horaires</div>
@@ -131,6 +145,18 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                                 <div>
                                     <div class="text-xs uppercase text-muted-color font-semibold mb-1">Ville de rattachement</div>
                                     <div class="font-medium">{{ cityName(current.cityId) }}</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs uppercase text-muted-color font-semibold mb-1">Dirigeant de localité</div>
+                                    <div class="font-medium">{{ leadershipName(current.pastoralLeadershipId) }}</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs uppercase text-muted-color font-semibold mb-1">Responsable(s) d'assemblée</div>
+                                    <div class="font-medium">{{ assemblyLeadersLabel() }}</div>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <div class="text-xs uppercase text-muted-color font-semibold mb-1">Rapporteur(s) d'assemblée</div>
+                                    <div class="font-medium">{{ assemblyReportersLabel() }}</div>
                                 </div>
                             </div>
 
@@ -163,11 +189,25 @@ import { City, OrganizationService } from '../../core/services/organization.serv
 
                             <!-- Contenu onglet -->
                             @if (activeTab() === 'members') {
-                                <div class="flex justify-between items-center">
-                                    <span class="text-sm text-muted-color">Membres rattachés à cette assemblée</span>
-                                    <a routerLink="/members" class="text-primary text-sm font-medium no-underline">Ouvrir le registre complet →</a>
+                                <div class="flex flex-wrap justify-between items-center gap-3">
+                                    <input
+                                        pInputText
+                                        [(ngModel)]="memberSearch"
+                                        (ngModelChange)="onMemberSearchChange()"
+                                        placeholder="Rechercher un membre..."
+                                        class="w-full md:w-64"
+                                    />
+                                    <a routerLink="/members" [queryParams]="{ assemblyId: current.id }" class="text-primary text-sm font-medium no-underline">Ouvrir le registre complet →</a>
                                 </div>
-                                <p-table [value]="selectedMembers()">
+                                <p-table
+                                    [value]="pagedAssemblyMembers()"
+                                    [lazy]="true"
+                                    [paginator]="true"
+                                    [rows]="memberPageSize"
+                                    [totalRecords]="memberTotalRecords()"
+                                    [loading]="memberLoading()"
+                                    (onLazyLoad)="onMemberLazyLoad($event)"
+                                >
                                     <ng-template #header>
                                         <tr>
                                             <th>Membre</th>
@@ -241,6 +281,8 @@ export class AssembliesComponent implements OnInit {
     private readonly memberService = inject(MemberService);
     private readonly authService = inject(AuthService);
 
+    readonly canCreateAssembly = this.authService.hasAnyRole(ROUTE_ROLES['assemblies/new']);
+
     assemblies = signal<HouseAssembly[]>([]);
     pagedAssemblies = signal<HouseAssembly[]>([]);
     totalRecords = signal(0);
@@ -248,8 +290,36 @@ export class AssembliesComponent implements OnInit {
     currentPage = 0;
     totalPages = computed(() => Math.max(1, Math.ceil(this.totalRecords() / this.pageSize)));
     cities = signal<City[]>([]);
+    leaderships = signal<PastoralLeadership[]>([]);
     members = signal<Member[]>([]);
+    pagedAssemblyMembers = signal<Member[]>([]);
+    memberTotalRecords = signal(0);
+    memberLoading = signal(false);
+    memberPageSize = 5;
+    memberPage = 0;
+    memberSearch = '';
+    staff = signal<AssemblyStaff[]>([]);
     selectedAssembly = signal<HouseAssembly | null>(null);
+    selectedCityId = 'ALL';
+
+    cityFilterOptions = computed(() => [
+        { id: 'ALL', label: `Toutes les villes (${this.cities().length})` },
+        ...this.cities().map((c) => ({ id: c.id, label: c.name }))
+    ]);
+
+    assemblyLeadersLabel = computed(() => {
+        const names = this.staff()
+            .filter((s) => s.roles.includes(Role.ASSEMBLY))
+            .map((s) => s.name);
+        return names.length > 0 ? names.join(', ') : 'Non assigné';
+    });
+
+    assemblyReportersLabel = computed(() => {
+        const names = this.staff()
+            .filter((s) => s.roles.includes(Role.REPORTER))
+            .map((s) => s.name);
+        return names.length > 0 ? names.join(', ') : 'Non assigné';
+    });
 
     searchQuery = '';
     search = signal('');
@@ -281,6 +351,7 @@ export class AssembliesComponent implements OnInit {
     ngOnInit(): void {
         this.load();
         this.orgService.listCities().subscribe((data) => this.cities.set(data));
+        this.orgService.listPastoralLeaderships().subscribe((data) => this.leaderships.set(data));
         const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
         this.memberService.listMembers(leadershipId).subscribe((data) => this.members.set(data));
     }
@@ -298,6 +369,8 @@ export class AssembliesComponent implements OnInit {
         this.assemblyService
             .searchAssemblies({
                 pastoralLeadershipId: leadershipId,
+                cityId: this.selectedCityId,
+                status: this.statusFilter(),
                 q: this.searchQuery,
                 page: this.currentPage,
                 size: this.pageSize
@@ -306,9 +379,17 @@ export class AssembliesComponent implements OnInit {
                 this.pagedAssemblies.set(res.items);
                 this.totalRecords.set(res.total);
                 if (!this.selectedAssembly() && res.items.length > 0) {
-                    this.selectedAssembly.set(res.items[0]);
+                    this.selectAssembly(res.items[0]);
+                } else if (res.items.length === 0) {
+                    this.selectedAssembly.set(null);
                 }
             });
+    }
+
+    setStatusFilter(status: string): void {
+        this.statusFilter.set(status);
+        this.currentPage = 0;
+        this.loadPage();
     }
 
     onSearchChange(): void {
@@ -323,6 +404,52 @@ export class AssembliesComponent implements OnInit {
 
     selectAssembly(assembly: HouseAssembly): void {
         this.selectedAssembly.set(assembly);
+        this.staff.set([]);
+        this.assemblyService.listAssemblyStaff(assembly.id).subscribe((data) => this.staff.set(data));
+        this.memberPage = 0;
+        this.memberSearch = '';
+        this.loadAssemblyMembers();
+    }
+
+    loadAssemblyMembers(): void {
+        const current = this.selectedAssembly();
+        if (!current) return;
+        this.memberLoading.set(true);
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.memberService
+            .searchMembers({
+                pastoralLeadershipId: leadershipId,
+                assemblyId: current.id,
+                q: this.memberSearch,
+                page: this.memberPage,
+                size: this.memberPageSize
+            })
+            .subscribe({
+                next: (res) => {
+                    this.pagedAssemblyMembers.set(res.items);
+                    this.memberTotalRecords.set(res.total);
+                    this.memberLoading.set(false);
+                },
+                error: () => this.memberLoading.set(false)
+            });
+    }
+
+    onMemberLazyLoad(event: TableLazyLoadEvent): void {
+        const rows = event.rows || this.memberPageSize;
+        const first = event.first || 0;
+        this.memberPageSize = rows;
+        this.memberPage = Math.floor(first / rows);
+        this.loadAssemblyMembers();
+    }
+
+    onMemberSearchChange(): void {
+        this.memberPage = 0;
+        this.loadAssemblyMembers();
+    }
+
+    leadershipName(id?: string): string {
+        if (!id) return 'Non rattachée';
+        return this.leaderships().find((l) => l.id === id)?.roleLabel ?? 'Dirigeant inconnu';
     }
 
     countByStatus(status: string): number {

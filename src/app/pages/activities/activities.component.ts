@@ -181,16 +181,16 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-medium mb-1">Type *</label>
-                        <p-select [options]="activityTypes" [(ngModel)]="form.activityType" class="w-full" />
+                        <p-select appendTo="body" [options]="activityTypes" [(ngModel)]="form.activityType" class="w-full" />
                     </div>
                     <div>
                         <label class="block font-medium mb-1">Ville *</label>
-                        <p-select [options]="cities()" [(ngModel)]="form.cityId" optionLabel="name" optionValue="id" class="w-full" />
+                        <p-select appendTo="body" [options]="cities()" [(ngModel)]="form.cityId" optionLabel="name" optionValue="id" class="w-full" />
                     </div>
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Assemblée organisatrice (optionnel)</label>
-                    <p-select [options]="assemblies()" [(ngModel)]="form.organizingAssemblyId" optionLabel="name" optionValue="id" [showClear]="true" placeholder="Toutes / Ville" class="w-full" />
+                    <p-select appendTo="body" [options]="assemblies()" [(ngModel)]="form.organizingAssemblyId" optionLabel="name" optionValue="id" [showClear]="true" placeholder="Toutes / Ville" class="w-full" />
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>

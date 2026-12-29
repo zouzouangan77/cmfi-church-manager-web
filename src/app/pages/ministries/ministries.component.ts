@@ -89,7 +89,7 @@ import { Organization, OrganizationService } from '../../core/services/organizat
             <div class="flex flex-col gap-4 mt-2">
                 <div>
                     <label class="block font-medium mb-1">Organisation *</label>
-                    <p-select [options]="organizations()" [(ngModel)]="ministryForm.organizationId" optionLabel="name" optionValue="id" class="w-full" />
+                    <p-select appendTo="body" [options]="organizations()" [(ngModel)]="ministryForm.organizationId" optionLabel="name" optionValue="id" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Nom *</label>
@@ -110,16 +110,16 @@ import { Organization, OrganizationService } from '../../core/services/organizat
             <div class="flex flex-col gap-4 mt-2">
                 <div>
                     <label class="block font-medium mb-1">Membre *</label>
-                    <p-select [options]="memberOptions()" [(ngModel)]="assignmentForm.memberId" optionLabel="label" optionValue="id" placeholder="Choisir un membre" class="w-full" />
+                    <p-select appendTo="body" [options]="memberOptions()" [(ngModel)]="assignmentForm.memberId" optionLabel="label" optionValue="id" placeholder="Choisir un membre" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Ministère (optionnel)</label>
-                    <p-select [options]="ministries()" [(ngModel)]="assignmentForm.ministryId" optionLabel="name" optionValue="id" placeholder="Aucun" [showClear]="true" class="w-full" />
+                    <p-select appendTo="body" [options]="ministries()" [(ngModel)]="assignmentForm.ministryId" optionLabel="name" optionValue="id" placeholder="Aucun" [showClear]="true" class="w-full" />
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-medium mb-1">Catégorie *</label>
-                        <p-select [options]="categories" [(ngModel)]="assignmentForm.functionCategory" class="w-full" />
+                        <p-select appendTo="body" [options]="categories" [(ngModel)]="assignmentForm.functionCategory" class="w-full" />
                     </div>
                     <div>
                         <label class="block font-medium mb-1">Fonction *</label>
@@ -129,7 +129,7 @@ import { Organization, OrganizationService } from '../../core/services/organizat
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block font-medium mb-1">Périmètre *</label>
-                        <p-select [options]="scopes" [(ngModel)]="assignmentForm.scopeType" class="w-full" />
+                        <p-select appendTo="body" [options]="scopes" [(ngModel)]="assignmentForm.scopeType" class="w-full" />
                     </div>
                     <div>
                         <label class="block font-medium mb-1">Date début *</label>

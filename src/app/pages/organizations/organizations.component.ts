@@ -96,7 +96,7 @@ import { City, Organization, OrganizationService } from '../../core/services/org
             <div class="flex flex-col gap-4 mt-2">
                 <div>
                     <label class="block font-medium mb-1">Organisation *</label>
-                    <p-select [options]="organizations()" [(ngModel)]="cityForm.organizationId" optionLabel="name" optionValue="id" placeholder="Choisir une organisation" class="w-full" />
+                    <p-select appendTo="body" [options]="organizations()" [(ngModel)]="cityForm.organizationId" optionLabel="name" optionValue="id" placeholder="Choisir une organisation" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Nom de la ville *</label>

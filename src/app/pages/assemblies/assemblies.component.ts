@@ -198,7 +198,7 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Ville *</label>
-                    <p-select [options]="cities()" [(ngModel)]="form.cityId" optionLabel="name" optionValue="id" placeholder="Choisir une ville" class="w-full" />
+                    <p-select appendTo="body" [options]="cities()" [(ngModel)]="form.cityId" optionLabel="name" optionValue="id" placeholder="Choisir une ville" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Quartier</label>

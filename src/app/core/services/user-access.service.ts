@@ -14,6 +14,7 @@ export interface UserAccess {
     assemblyId?: string;
     ministryId?: string;
     countryId?: string;
+    cityId?: string;
 }
 
 export interface CreateUserAccessRequest {
@@ -27,6 +28,7 @@ export interface CreateUserAccessRequest {
     assemblyId?: string;
     ministryId?: string;
     countryId?: string;
+    cityId?: string;
 }
 
 export interface UpdateUserAccessRequest {
@@ -37,6 +39,7 @@ export interface UpdateUserAccessRequest {
     assemblyId?: string;
     ministryId?: string;
     countryId?: string;
+    cityId?: string;
 }
 
 @Injectable({

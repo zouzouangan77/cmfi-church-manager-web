@@ -45,8 +45,7 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                         placeholder="Rechercher un nom ou une assemblée..."
                         class="w-full md:w-80"
                     />
-                    <p-select
-                        [options]="assemblyFilterOptions()"
+                    <p-select appendTo="body" [options]="assemblyFilterOptions()"
                         [(ngModel)]="selectedAssemblyFilter"
                         (ngModelChange)="assemblyFilter.set($event)"
                         optionLabel="label"
@@ -190,15 +189,15 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Assemblée de maison *</label>
-                    <p-select [options]="assemblies()" [(ngModel)]="form.currentAssemblyId" optionLabel="name" optionValue="id" placeholder="Choisir une assemblée" class="w-full" />
+                    <p-select appendTo="body" [options]="assemblies()" [(ngModel)]="form.currentAssemblyId" optionLabel="name" optionValue="id" placeholder="Choisir une assemblée" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Faiseur de disciples (optionnel)</label>
-                    <p-select [options]="memberOptions()" [(ngModel)]="form.currentDisciplerId" optionLabel="label" optionValue="id" placeholder="Aucun" [showClear]="true" class="w-full" />
+                    <p-select appendTo="body" [options]="memberOptions()" [(ngModel)]="form.currentDisciplerId" optionLabel="label" optionValue="id" placeholder="Aucun" [showClear]="true" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Statut</label>
-                    <p-select [options]="statuses" [(ngModel)]="form.ecclesiasticalStatus" class="w-full" />
+                    <p-select appendTo="body" [options]="statuses" [(ngModel)]="form.ecclesiasticalStatus" class="w-full" />
                 </div>
             </div>
             <ng-template #footer>
@@ -212,7 +211,7 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
             <div class="flex flex-col gap-4 mt-2">
                 <div>
                     <label class="block font-medium mb-1">Nouveau faiseur de disciples *</label>
-                    <p-select [options]="handoverOptions()" [(ngModel)]="handoverForm.newDisciplerId" optionLabel="label" optionValue="id" placeholder="Choisir un membre" class="w-full" />
+                    <p-select appendTo="body" [options]="handoverOptions()" [(ngModel)]="handoverForm.newDisciplerId" optionLabel="label" optionValue="id" placeholder="Choisir un membre" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Motif (optionnel)</label>
@@ -230,11 +229,11 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
             <div class="flex flex-col gap-4 mt-2">
                 <div>
                     <label class="block font-medium mb-1">Assemblée de maison *</label>
-                    <p-select [options]="assemblies()" [(ngModel)]="bulkForm.assemblyId" optionLabel="name" optionValue="id" placeholder="Choisir une assemblée" class="w-full" />
+                    <p-select appendTo="body" [options]="assemblies()" [(ngModel)]="bulkForm.assemblyId" optionLabel="name" optionValue="id" placeholder="Choisir une assemblée" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Statut *</label>
-                    <p-select [options]="statuses" [(ngModel)]="bulkForm.status" class="w-full" />
+                    <p-select appendTo="body" [options]="statuses" [(ngModel)]="bulkForm.status" class="w-full" />
                 </div>
                 <div>
                     <label class="block font-medium mb-1">Liste des noms (Prénom NOM, un par ligne) *</label>

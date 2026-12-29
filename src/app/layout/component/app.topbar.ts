@@ -1,5 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
+import { ROLE_LABELS } from '../../core/auth/roles';
+import { TagModule } from 'primeng/tag';
 import { MenuItem } from 'primeng/api';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -10,7 +12,7 @@ import { LayoutService } from '@/app/layout/service/layout.service';
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator],
+    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, TagModule],
     template: ` <div class="layout-topbar">
         <div class="layout-topbar-logo-container">
             <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
@@ -76,6 +78,9 @@ import { LayoutService } from '@/app/layout/service/layout.service';
                     <div class="flex items-center gap-2 px-2">
                         <i class="pi pi-user"></i>
                         <span class="text-sm font-medium">{{ authService.currentUser() || 'Connecté' }}</span>
+                        @if (primaryRoleLabel()) {
+                            <p-tag [value]="primaryRoleLabel()" severity="success" />
+                        }
                     </div>
                     <button type="button" class="layout-topbar-action" title="Déconnexion" (click)="authService.logout()">
                         <i class="pi pi-sign-out"></i>
@@ -89,6 +94,12 @@ import { LayoutService } from '@/app/layout/service/layout.service';
 export class AppTopbar {
     items!: MenuItem[];
     authService = inject(AuthService);
+
+    primaryRoleLabel = computed(() => {
+        const roles = this.authService.roles();
+        const known = roles.find((r) => ROLE_LABELS[r]);
+        return known ? ROLE_LABELS[known] : '';
+    });
 
     layoutService = inject(LayoutService);
 

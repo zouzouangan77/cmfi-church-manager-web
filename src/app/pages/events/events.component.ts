@@ -108,7 +108,7 @@ export interface EventTeam {
         <p-dialog header="Créer un événement" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '32rem' }">
             <div class="flex flex-col gap-3 mt-2">
                 <input pInputText [(ngModel)]="form.title" placeholder="Titre de l'événement *" class="w-full" />
-                <p-select [options]="levels" [(ngModel)]="form.level" optionLabel="label" optionValue="value" class="w-full" />
+                <p-select appendTo="body" [options]="levels" [(ngModel)]="form.level" optionLabel="label" optionValue="value" class="w-full" />
                 <div class="grid grid-cols-2 gap-3">
                     <input pInputText type="date" [(ngModel)]="form.startDate" class="w-full" />
                     <input pInputText type="date" [(ngModel)]="form.endDate" class="w-full" />

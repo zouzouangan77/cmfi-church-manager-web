@@ -10,10 +10,10 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { AuthService } from '../../core/auth/auth.service';
-import { Role } from '../../core/auth/roles';
+import { ROLE_LABELS, Role } from '../../core/auth/roles';
 import { AssemblyService, HouseAssembly } from '../../core/services/assembly.service';
 import { Ministry, MinistryService } from '../../core/services/ministry.service';
-import { OrganizationService, PastoralLeadership } from '../../core/services/organization.service';
+import { City, OrganizationService, PastoralLeadership } from '../../core/services/organization.service';
 import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../core/services/user-access.service';
 
 @Component({
@@ -120,52 +120,73 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
                         [(ngModel)]="form.roles"
                         optionLabel="label"
                         optionValue="value"
+                        appendTo="body"
                         placeholder="Choisir un ou plusieurs rôles"
                         class="w-full"
                     />
                 </div>
 
-                @if (isAdminOrMissionary) {
+                @if (isAdminOrMissionary && isMissionarySelected()) {
                     <div>
-                        <label class="block font-medium mb-1">Dirigeant de localité (périmètre)</label>
+                        <label class="block font-medium mb-1">Pays supervisé *</label>
                         <p-select
-                            [options]="leaderships()"
-                            [(ngModel)]="form.pastoralLeadershipId"
-                            optionLabel="roleLabel"
-                            optionValue="id"
-                            [showClear]="true"
-                            placeholder="Optionnel selon le rôle"
+                            [options]="countryOptions()"
+                            [(ngModel)]="form.countryId"
+                            optionLabel="label"
+                            optionValue="value"
+                            [editable]="true"
+                            appendTo="body"
+                            placeholder="Choisir ou saisir un pays (ex: France)"
                             class="w-full"
                         />
                     </div>
                 }
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                @if (isAdminOrMissionary && isPastorSelected()) {
                     <div>
-                        <label class="block font-medium mb-1">Assemblée (si resp. d'assemblée)</label>
+                        <label class="block font-medium mb-1">Ville de la localité *</label>
                         <p-select
-                            [options]="assemblies()"
-                            [(ngModel)]="form.assemblyId"
+                            [options]="cities()"
+                            [(ngModel)]="form.cityId"
                             optionLabel="name"
                             optionValue="id"
-                            [showClear]="true"
-                            placeholder="Optionnel"
+                            appendTo="body"
+                            placeholder="Choisir une ville"
                             class="w-full"
                         />
                     </div>
-                    <div>
-                        <label class="block font-medium mb-1">Ministère (si resp. de ministère)</label>
-                        <p-select
-                            [options]="ministries()"
-                            [(ngModel)]="form.ministryId"
-                            optionLabel="name"
-                            optionValue="id"
-                            [showClear]="true"
-                            placeholder="Optionnel"
-                            class="w-full"
-                        />
+                }
+
+                @if (!isAdminOrMissionary) {
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-medium mb-1">Assemblée (si resp. / rapporteur)</label>
+                            <p-select
+                                [options]="assemblies()"
+                                [(ngModel)]="form.assemblyId"
+                                optionLabel="name"
+                                optionValue="id"
+                                appendTo="body"
+                                [showClear]="true"
+                                placeholder="Optionnel"
+                                class="w-full"
+                            />
+                        </div>
+                        <div>
+                            <label class="block font-medium mb-1">Ministère (si resp. de ministère)</label>
+                            <p-select
+                                [options]="ministries()"
+                                [(ngModel)]="form.ministryId"
+                                optionLabel="name"
+                                optionValue="id"
+                                appendTo="body"
+                                [showClear]="true"
+                                placeholder="Optionnel"
+                                class="w-full"
+                            />
+                        </div>
                     </div>
-                </div>
+                }
 
                 @if (errorMsg()) {
                     <div class="text-sm text-red-500">{{ errorMsg() }}</div>
@@ -177,7 +198,7 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
                     [label]="editingUserId ? 'Enregistrer' : 'Créer le compte'"
                     icon="pi pi-check"
                     (onClick)="save()"
-                    [disabled]="!form.email || !form.firstName || !form.lastName || (!editingUserId && !form.password) || form.roles.length === 0"
+                    [disabled]="!isFormValid()"
                 />
             </ng-template>
         </p-dialog>
@@ -211,6 +232,7 @@ export class UserAccessComponent implements OnInit {
     readonly isAdminOrMissionary = this.auth.hasAnyRole([Role.ADMIN, Role.MISSIONARY]);
 
     users = signal<UserAccess[]>([]);
+    cities = signal<City[]>([]);
     leaderships = signal<PastoralLeadership[]>([]);
     assemblies = signal<HouseAssembly[]>([]);
     ministries = signal<Ministry[]>([]);
@@ -237,10 +259,13 @@ export class UserAccessComponent implements OnInit {
 
     availableRoles = computed(() => {
         if (this.auth.hasAnyRole([Role.ADMIN])) {
-            return [{ value: Role.MISSIONARY, label: 'Missionnaire pays (COUNTRY_MISSIONARY)' }, ...this.allRoles];
+            return [
+                { value: Role.MISSIONARY, label: 'Missionnaire pays (COUNTRY_MISSIONARY)' },
+                { value: Role.PASTOR, label: 'Dirigeant de localité (PASTORAL_COUPLE)' }
+            ];
         }
         if (this.auth.hasAnyRole([Role.MISSIONARY])) {
-            return this.allRoles;
+            return [{ value: Role.PASTOR, label: 'Dirigeant de localité (PASTORAL_COUPLE)' }];
         }
         // PASTORAL_COUPLE can only assign team roles
         return this.allRoles.filter((r) => r.value !== Role.PASTOR);
@@ -249,9 +274,39 @@ export class UserAccessComponent implements OnInit {
     ngOnInit(): void {
         this.load();
         const leadershipId = this.auth.pastoralLeadershipId() ?? undefined;
+        this.orgService.listCities().subscribe((d) => this.cities.set(d));
         this.orgService.listPastoralLeaderships().subscribe((d) => this.leaderships.set(d));
         this.assemblyService.listAssemblies(leadershipId).subscribe((d) => this.assemblies.set(d));
         this.ministryService.listMinistries().subscribe((d) => this.ministries.set(d));
+    }
+
+    isPastorSelected(): boolean {
+        return this.form.roles.includes(Role.PASTOR);
+    }
+
+    isMissionarySelected(): boolean {
+        return this.form.roles.includes(Role.MISSIONARY);
+    }
+
+    countryOptions = computed(() => {
+        const unique = Array.from(new Set(this.cities().map((c) => c.country).filter(Boolean)));
+        return unique.map((c) => ({ label: c, value: c }));
+    });
+
+    isFormValid(): boolean {
+        if (!this.form.email || !this.form.firstName || !this.form.lastName || this.form.roles.length === 0) {
+            return false;
+        }
+        if (!this.editingUserId && !this.form.password) {
+            return false;
+        }
+        if (this.isAdminOrMissionary && this.isMissionarySelected() && !this.form.countryId) {
+            return false;
+        }
+        if (this.isAdminOrMissionary && this.isPastorSelected() && !this.form.cityId) {
+            return false;
+        }
+        return true;
     }
 
     load(): void {
@@ -268,6 +323,7 @@ export class UserAccessComponent implements OnInit {
     openEditDialog(u: UserAccess): void {
         this.errorMsg.set(null);
         this.editingUserId = u.id;
+        const existingLeadership = this.leaderships().find((l) => l.id === u.pastoralLeadershipId);
         this.form = {
             email: u.email || u.username,
             firstName: u.firstName || '',
@@ -278,7 +334,8 @@ export class UserAccessComponent implements OnInit {
             pastoralLeadershipId: u.pastoralLeadershipId,
             assemblyId: u.assemblyId,
             ministryId: u.ministryId,
-            countryId: u.countryId
+            countryId: u.countryId,
+            cityId: existingLeadership?.cityId
         };
         this.dialogVisible = true;
     }
@@ -309,7 +366,8 @@ export class UserAccessComponent implements OnInit {
                   pastoralLeadershipId: this.form.pastoralLeadershipId,
                   assemblyId: this.form.assemblyId,
                   ministryId: this.form.ministryId,
-                  countryId: this.form.countryId
+                  countryId: this.form.countryId,
+                  cityId: this.form.cityId
               })
             : this.userAccessService.createUser(this.form);
 
@@ -317,6 +375,7 @@ export class UserAccessComponent implements OnInit {
             next: () => {
                 this.dialogVisible = false;
                 this.load();
+                this.orgService.listPastoralLeaderships().subscribe((d) => this.leaderships.set(d));
             },
             error: (err) => {
                 this.errorMsg.set(err?.error?.message || 'Opération impossible.');
@@ -329,15 +388,15 @@ export class UserAccessComponent implements OnInit {
     }
 
     roleLabel(role: string): string {
-        const found = this.allRoles.find((r) => r.value === role);
-        return found ? found.label.split(' (')[0] : role;
+        return ROLE_LABELS[role] ?? role;
     }
 
     scopeSummary(u: UserAccess): string {
         const parts: string[] = [];
         if (u.pastoralLeadershipId) {
             const l = this.leaderships().find((x) => x.id === u.pastoralLeadershipId);
-            parts.push(l ? l.roleLabel : 'Localité');
+            const city = l ? this.cities().find((c) => c.id === l.cityId) : null;
+            parts.push(city ? `${city.name} · ${city.country}` : l ? l.roleLabel : 'Localité liée');
         }
         if (u.assemblyId) {
             const a = this.assemblies().find((x) => x.id === u.assemblyId);
@@ -347,7 +406,10 @@ export class UserAccessComponent implements OnInit {
             const m = this.ministries().find((x) => x.id === u.ministryId);
             parts.push(m ? `Min. ${m.name}` : 'Ministère');
         }
-        return parts.length > 0 ? parts.join(' · ') : 'Global';
+        if (parts.length > 0) return parts.join(' · ');
+        if (u.roles?.includes(Role.ADMIN)) return 'Global (plateforme)';
+        if (u.roles?.includes(Role.MISSIONARY)) return u.countryId ? `Pays : ${u.countryId}` : 'Pays non défini';
+        return 'Non rattaché';
     }
 
     private emptyForm(): CreateUserAccessRequest {

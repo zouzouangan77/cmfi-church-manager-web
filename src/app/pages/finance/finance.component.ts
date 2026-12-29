@@ -90,8 +90,8 @@ export interface FinancialTransaction {
 
         <p-dialog header="Nouvelle opération financière" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '30rem' }">
             <div class="flex flex-col gap-3 mt-2">
-                <p-select [options]="types" [(ngModel)]="form.transactionType" optionLabel="label" optionValue="value" class="w-full" />
-                <p-select [options]="filteredCategories()" [(ngModel)]="form.categoryId" optionLabel="name" optionValue="id" placeholder="Catégorie *" class="w-full" />
+                <p-select appendTo="body" [options]="types" [(ngModel)]="form.transactionType" optionLabel="label" optionValue="value" class="w-full" />
+                <p-select appendTo="body" [options]="filteredCategories()" [(ngModel)]="form.categoryId" optionLabel="name" optionValue="id" placeholder="Catégorie *" class="w-full" />
                 <input pInputText type="number" [(ngModel)]="form.amount" placeholder="Montant (€) *" class="w-full" />
                 <input pInputText type="date" [(ngModel)]="form.transactionDate" class="w-full" />
                 <input pInputText [(ngModel)]="form.description" placeholder="Description / libellé" class="w-full" />

@@ -62,13 +62,13 @@ export interface GeneratedReport {
 
         <p-dialog header="Générer un bilan" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '30rem' }">
             <div class="flex flex-col gap-3 mt-2">
-                <p-select [options]="reportTypes" [(ngModel)]="form.reportType" class="w-full" />
-                <p-select [options]="scopeTypes" [(ngModel)]="form.scopeType" class="w-full" />
+                <p-select appendTo="body" [options]="reportTypes" [(ngModel)]="form.reportType" class="w-full" />
+                <p-select appendTo="body" [options]="scopeTypes" [(ngModel)]="form.scopeType" class="w-full" />
                 <div class="grid grid-cols-2 gap-3">
                     <input pInputText type="date" [(ngModel)]="form.periodStart" class="w-full" />
                     <input pInputText type="date" [(ngModel)]="form.periodEnd" class="w-full" />
                 </div>
-                <p-select [options]="formats" [(ngModel)]="form.exportFormat" class="w-full" />
+                <p-select appendTo="body" [options]="formats" [(ngModel)]="form.exportFormat" class="w-full" />
             </div>
             <ng-template #footer>
                 <p-button label="Annuler" severity="secondary" (onClick)="dialogVisible = false" />

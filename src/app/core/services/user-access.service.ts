@@ -29,6 +29,16 @@ export interface CreateUserAccessRequest {
     countryId?: string;
 }
 
+export interface UpdateUserAccessRequest {
+    firstName: string;
+    lastName: string;
+    roles: string[];
+    pastoralLeadershipId?: string;
+    assemblyId?: string;
+    ministryId?: string;
+    countryId?: string;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -41,6 +51,14 @@ export class UserAccessService {
 
     createUser(request: CreateUserAccessRequest): Observable<UserAccess> {
         return this.http.post<UserAccess>('/api/v1/users', request);
+    }
+
+    updateUser(id: string, request: UpdateUserAccessRequest): Observable<UserAccess> {
+        return this.http.put<UserAccess>(`/api/v1/users/${id}`, request);
+    }
+
+    resetPassword(id: string, password: string, temporaryPassword: boolean): Observable<void> {
+        return this.http.post<void>(`/api/v1/users/${id}/reset-password`, { password, temporaryPassword });
     }
 
     deleteUser(id: string): Observable<void> {

@@ -49,7 +49,7 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
                             <th>Email / Identifiant</th>
                             <th>Rôles</th>
                             <th>Périmètre</th>
-                            <th style="width: 5rem">Actions</th>
+                            <th style="width: 9rem">Actions</th>
                         </tr>
                     </ng-template>
                     <ng-template #body let-u>
@@ -65,7 +65,11 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
                             </td>
                             <td class="text-sm text-muted-color">{{ scopeSummary(u) }}</td>
                             <td>
-                                <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="remove(u.id)" />
+                                <div class="flex gap-1">
+                                    <p-button icon="pi pi-pencil" severity="secondary" [text]="true" (onClick)="openEditDialog(u)" />
+                                    <p-button icon="pi pi-key" severity="warn" [text]="true" (onClick)="openPasswordDialog(u)" />
+                                    <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="remove(u.id)" />
+                                </div>
                             </td>
                         </tr>
                     </ng-template>
@@ -78,7 +82,7 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
             </div>
         </div>
 
-        <p-dialog header="Nouveau compte d'accès" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '34rem' }">
+        <p-dialog [header]="editingUserId ? 'Modifier le compte' : 'Nouveau compte utilisateur'" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '34rem' }">
             <div class="flex flex-col gap-3 pt-2">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
@@ -93,19 +97,21 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
 
                 <div>
                     <label class="block font-medium mb-1">Email (identifiant de connexion) *</label>
-                    <input pInputText type="email" [(ngModel)]="form.email" class="w-full" placeholder="Ex: marc.dubois@church.local" />
+                    <input pInputText type="email" [(ngModel)]="form.email" [disabled]="!!editingUserId" class="w-full" placeholder="Ex: marc.dubois@church.local" />
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
-                    <div>
-                        <label class="block font-medium mb-1">Mot de passe initial *</label>
-                        <input pInputText type="password" [(ngModel)]="form.password" class="w-full" />
+                @if (!editingUserId) {
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+                        <div>
+                            <label class="block font-medium mb-1">Mot de passe initial *</label>
+                            <input pInputText type="password" [(ngModel)]="form.password" class="w-full" />
+                        </div>
+                        <div class="flex items-center gap-2 pb-2">
+                            <p-checkbox [(ngModel)]="form.temporaryPassword" [binary]="true" inputId="tempPwd" />
+                            <label for="tempPwd" class="text-sm cursor-pointer">À changer à la 1re connexion</label>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 pb-2">
-                        <p-checkbox [(ngModel)]="form.temporaryPassword" [binary]="true" inputId="tempPwd" />
-                        <label for="tempPwd" class="text-sm cursor-pointer">À changer à la 1re connexion</label>
-                    </div>
-                </div>
+                }
 
                 <div>
                     <label class="block font-medium mb-1">Rôle(s) *</label>
@@ -168,11 +174,29 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
             <ng-template #footer>
                 <p-button label="Annuler" severity="secondary" (onClick)="dialogVisible = false" />
                 <p-button
-                    label="Créer le compte"
+                    [label]="editingUserId ? 'Enregistrer' : 'Créer le compte'"
                     icon="pi pi-check"
                     (onClick)="save()"
-                    [disabled]="!form.email || !form.firstName || !form.lastName || !form.password || form.roles.length === 0"
+                    [disabled]="!form.email || !form.firstName || !form.lastName || (!editingUserId && !form.password) || form.roles.length === 0"
                 />
+            </ng-template>
+        </p-dialog>
+
+        <p-dialog header="Réinitialiser le mot de passe" [(visible)]="passwordDialogVisible" [modal]="true" [style]="{ width: '26rem' }">
+            <div class="flex flex-col gap-3 pt-2">
+                <div class="text-sm text-muted-color">Compte : <strong>{{ passwordTargetLabel }}</strong></div>
+                <div>
+                    <label class="block font-medium mb-1">Nouveau mot de passe *</label>
+                    <input pInputText type="password" [(ngModel)]="passwordForm.password" class="w-full" />
+                </div>
+                <div class="flex items-center gap-2">
+                    <p-checkbox [(ngModel)]="passwordForm.temporaryPassword" [binary]="true" inputId="resetTempPwd" />
+                    <label for="resetTempPwd" class="text-sm cursor-pointer">À changer à la 1re connexion</label>
+                </div>
+            </div>
+            <ng-template #footer>
+                <p-button label="Annuler" severity="secondary" (onClick)="passwordDialogVisible = false" />
+                <p-button label="Réinitialiser" icon="pi pi-key" (onClick)="submitPasswordReset()" [disabled]="!passwordForm.password" />
             </ng-template>
         </p-dialog>
     `
@@ -193,7 +217,13 @@ export class UserAccessComponent implements OnInit {
     errorMsg = signal<string | null>(null);
 
     dialogVisible = false;
+    editingUserId: string | null = null;
     form: CreateUserAccessRequest = this.emptyForm();
+
+    passwordDialogVisible = false;
+    passwordTargetId: string | null = null;
+    passwordTargetLabel = '';
+    passwordForm = { password: '', temporaryPassword: true };
 
     private readonly allRoles = [
         { value: Role.PASTOR, label: 'Dirigeant de localité (PASTORAL_COUPLE)' },
@@ -230,19 +260,66 @@ export class UserAccessComponent implements OnInit {
 
     openDialog(): void {
         this.errorMsg.set(null);
+        this.editingUserId = null;
         this.form = this.emptyForm();
         this.dialogVisible = true;
     }
 
+    openEditDialog(u: UserAccess): void {
+        this.errorMsg.set(null);
+        this.editingUserId = u.id;
+        this.form = {
+            email: u.email || u.username,
+            firstName: u.firstName || '',
+            lastName: u.lastName || '',
+            password: '',
+            temporaryPassword: false,
+            roles: [...(u.roles || [])],
+            pastoralLeadershipId: u.pastoralLeadershipId,
+            assemblyId: u.assemblyId,
+            ministryId: u.ministryId,
+            countryId: u.countryId
+        };
+        this.dialogVisible = true;
+    }
+
+    openPasswordDialog(u: UserAccess): void {
+        this.passwordTargetId = u.id;
+        this.passwordTargetLabel = `${u.firstName || ''} ${u.lastName || ''} (${u.email || u.username})`.trim();
+        this.passwordForm = { password: '', temporaryPassword: true };
+        this.passwordDialogVisible = true;
+    }
+
+    submitPasswordReset(): void {
+        if (!this.passwordTargetId) return;
+        this.userAccessService
+            .resetPassword(this.passwordTargetId, this.passwordForm.password, this.passwordForm.temporaryPassword)
+            .subscribe(() => {
+                this.passwordDialogVisible = false;
+            });
+    }
+
     save(): void {
         this.errorMsg.set(null);
-        this.userAccessService.createUser(this.form).subscribe({
+        const obs$ = this.editingUserId
+            ? this.userAccessService.updateUser(this.editingUserId, {
+                  firstName: this.form.firstName,
+                  lastName: this.form.lastName,
+                  roles: this.form.roles,
+                  pastoralLeadershipId: this.form.pastoralLeadershipId,
+                  assemblyId: this.form.assemblyId,
+                  ministryId: this.form.ministryId,
+                  countryId: this.form.countryId
+              })
+            : this.userAccessService.createUser(this.form);
+
+        obs$.subscribe({
             next: () => {
                 this.dialogVisible = false;
                 this.load();
             },
             error: (err) => {
-                this.errorMsg.set(err?.error?.message || 'Impossible de créer le compte.');
+                this.errorMsg.set(err?.error?.message || 'Opération impossible.');
             }
         });
     }

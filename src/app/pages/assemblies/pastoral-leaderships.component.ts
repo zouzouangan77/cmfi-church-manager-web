@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { TableModule } from 'primeng/table';
+import { InputTextModule } from 'primeng/inputtext';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { Role } from '../../core/auth/roles';
 import { City, OrganizationService, PastoralLeadership } from '../../core/services/organization.service';
@@ -11,7 +13,7 @@ import { UserAccess, UserAccessService } from '../../core/services/user-access.s
 @Component({
     selector: 'app-pastoral-leaderships',
     standalone: true,
-    imports: [CommonModule, RouterModule, ButtonModule, TableModule, TagModule],
+    imports: [CommonModule, FormsModule, RouterModule, ButtonModule, InputTextModule, TableModule, TagModule],
     template: `
         <div class="flex flex-col gap-5">
             <div class="flex flex-wrap justify-between items-center gap-3">
@@ -26,8 +28,26 @@ import { UserAccess, UserAccessService } from '../../core/services/user-access.s
 
             <!-- Missionnaires Pays -->
             <div class="card flex flex-col gap-3">
-                <h2 class="text-lg font-semibold m-0">Missionnaires Pays ({{ missionaries().length }})</h2>
-                <p-table [value]="missionaries()" [tableStyle]="{ 'min-width': '35rem' }">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold m-0">Missionnaires Pays ({{ missionaryTotal() }})</h2>
+                    <input
+                        pInputText
+                        [(ngModel)]="missionarySearch"
+                        (ngModelChange)="onMissionarySearchChange()"
+                        placeholder="Rechercher par nom, email ou pays..."
+                        class="w-full md:w-80"
+                    />
+                </div>
+                <p-table
+                    [value]="missionaries()"
+                    [lazy]="true"
+                    [paginator]="true"
+                    [rows]="missionaryPageSize"
+                    [totalRecords]="missionaryTotal()"
+                    [loading]="missionaryLoading()"
+                    (onLazyLoad)="onMissionaryLazyLoad($event)"
+                    [tableStyle]="{ 'min-width': '35rem' }"
+                >
                     <ng-template #header>
                         <tr>
                             <th>Nom</th>
@@ -54,8 +74,26 @@ import { UserAccess, UserAccessService } from '../../core/services/user-access.s
 
             <!-- Dirigeants de localité -->
             <div class="card flex flex-col gap-3">
-                <h2 class="text-lg font-semibold m-0">Dirigeants de localité ({{ leaderships().length }})</h2>
-                <p-table [value]="leaderships()" [tableStyle]="{ 'min-width': '35rem' }">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold m-0">Dirigeants de localité ({{ totalRecords() }})</h2>
+                    <input
+                        pInputText
+                        [(ngModel)]="searchQuery"
+                        (ngModelChange)="onSearchChange()"
+                        placeholder="Rechercher par nom, ville ou pays..."
+                        class="w-full md:w-80"
+                    />
+                </div>
+                <p-table
+                    [value]="leaderships()"
+                    [lazy]="true"
+                    [paginator]="true"
+                    [rows]="pageSize"
+                    [totalRecords]="totalRecords()"
+                    [loading]="loading()"
+                    (onLazyLoad)="onLazyLoad($event)"
+                    [tableStyle]="{ 'min-width': '35rem' }"
+                >
                     <ng-template #header>
                         <tr>
                             <th>Nom / Couple pastoral</th>
@@ -87,17 +125,74 @@ export class PastoralLeadershipsComponent implements OnInit {
     private readonly userAccessService = inject(UserAccessService);
 
     leaderships = signal<PastoralLeadership[]>([]);
-    cities = signal<City[]>([]);
-    users = signal<UserAccess[]>([]);
+    totalRecords = signal(0);
+    loading = signal(false);
+    pageSize = 10;
+    currentPage = 0;
+    searchQuery = '';
 
-    missionaries = computed(() =>
-        this.users().filter((u) => u.roles?.includes(Role.MISSIONARY))
-    );
+    cities = signal<City[]>([]);
+    missionaries = signal<UserAccess[]>([]);
+    missionaryTotal = signal(0);
+    missionaryLoading = signal(false);
+    missionaryPageSize = 10;
+    missionaryPage = 0;
+    missionarySearch = '';
 
     ngOnInit(): void {
         this.orgService.listCities().subscribe((data) => this.cities.set(data));
-        this.orgService.listPastoralLeaderships().subscribe((data) => this.leaderships.set(data));
-        this.userAccessService.listUsers().subscribe((data) => this.users.set(data));
+    }
+
+    loadMissionaries(): void {
+        this.missionaryLoading.set(true);
+        this.userAccessService
+            .searchUsers(this.missionarySearch, this.missionaryPage, this.missionaryPageSize, Role.MISSIONARY)
+            .subscribe({
+                next: (res) => {
+                    this.missionaries.set(res.items);
+                    this.missionaryTotal.set(res.total);
+                    this.missionaryLoading.set(false);
+                },
+                error: () => this.missionaryLoading.set(false)
+            });
+    }
+
+    onMissionaryLazyLoad(event: TableLazyLoadEvent): void {
+        const rows = event.rows || this.missionaryPageSize;
+        const first = event.first || 0;
+        this.missionaryPageSize = rows;
+        this.missionaryPage = Math.floor(first / rows);
+        this.loadMissionaries();
+    }
+
+    onMissionarySearchChange(): void {
+        this.missionaryPage = 0;
+        this.loadMissionaries();
+    }
+
+    loadLeaderships(): void {
+        this.loading.set(true);
+        this.orgService.searchPastoralLeaderships(this.searchQuery, this.currentPage, this.pageSize).subscribe({
+            next: (res) => {
+                this.leaderships.set(res.items);
+                this.totalRecords.set(res.total);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false)
+        });
+    }
+
+    onLazyLoad(event: TableLazyLoadEvent): void {
+        const rows = event.rows || this.pageSize;
+        const first = event.first || 0;
+        this.pageSize = rows;
+        this.currentPage = Math.floor(first / rows);
+        this.loadLeaderships();
+    }
+
+    onSearchChange(): void {
+        this.currentPage = 0;
+        this.loadLeaderships();
     }
 
     cityName(id: string): string {

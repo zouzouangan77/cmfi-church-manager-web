@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { PageResult } from './user-access.service';
+
 export interface Organization {
     id: string;
     name: string;
@@ -64,6 +66,12 @@ export class OrganizationService {
 
     listPastoralLeaderships(): Observable<PastoralLeadership[]> {
         return this.http.get<PastoralLeadership[]>('/api/v1/pastoral-leaderships');
+    }
+
+    searchPastoralLeaderships(q = '', page = 0, size = 10): Observable<PageResult<PastoralLeadership>> {
+        return this.http.get<PageResult<PastoralLeadership>>('/api/v1/pastoral-leaderships/search', {
+            params: { q, page: String(page), size: String(size) }
+        });
     }
 
     createPastoralLeadership(payload: { cityId: string; userId?: string; roleLabel: string; startDate?: string }): Observable<PastoralLeadership> {

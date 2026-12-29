@@ -7,7 +7,7 @@ import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { AuthService } from '../../core/auth/auth.service';
 import { ROLE_LABELS, Role } from '../../core/auth/roles';
@@ -41,8 +41,27 @@ import { CreateUserAccessRequest, UserAccess, UserAccessService } from '../../co
                 <p-button label="Nouveau compte" icon="pi pi-user-plus" (onClick)="openDialog()" />
             </div>
 
-            <div class="card">
-                <p-table [value]="users()" [tableStyle]="{ 'min-width': '50rem' }">
+            <div class="card flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <input
+                        pInputText
+                        [(ngModel)]="searchQuery"
+                        (ngModelChange)="onSearchChange()"
+                        placeholder="Rechercher par nom, prénom ou email..."
+                        class="w-full md:w-80"
+                    />
+                    <span class="text-sm text-muted-color">{{ totalRecords() }} compte(s)</span>
+                </div>
+                <p-table
+                    [value]="users()"
+                    [lazy]="true"
+                    [paginator]="true"
+                    [rows]="pageSize"
+                    [totalRecords]="totalRecords()"
+                    [loading]="loading()"
+                    (onLazyLoad)="onLazyLoad($event)"
+                    [tableStyle]="{ 'min-width': '50rem' }"
+                >
                     <ng-template #header>
                         <tr>
                             <th>Nom</th>
@@ -232,6 +251,11 @@ export class UserAccessComponent implements OnInit {
     readonly isAdminOrMissionary = this.auth.hasAnyRole([Role.ADMIN, Role.MISSIONARY]);
 
     users = signal<UserAccess[]>([]);
+    totalRecords = signal(0);
+    loading = signal(false);
+    pageSize = 10;
+    currentPage = 0;
+    searchQuery = '';
     cities = signal<City[]>([]);
     leaderships = signal<PastoralLeadership[]>([]);
     assemblies = signal<HouseAssembly[]>([]);
@@ -310,7 +334,28 @@ export class UserAccessComponent implements OnInit {
     }
 
     load(): void {
-        this.userAccessService.listUsers().subscribe((d) => this.users.set(d));
+        this.loading.set(true);
+        this.userAccessService.searchUsers(this.searchQuery, this.currentPage, this.pageSize).subscribe({
+            next: (res) => {
+                this.users.set(res.items);
+                this.totalRecords.set(res.total);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false)
+        });
+    }
+
+    onLazyLoad(event: TableLazyLoadEvent): void {
+        const rows = event.rows || this.pageSize;
+        const first = event.first || 0;
+        this.pageSize = rows;
+        this.currentPage = Math.floor(first / rows);
+        this.load();
+    }
+
+    onSearchChange(): void {
+        this.currentPage = 0;
+        this.load();
     }
 
     openDialog(): void {
@@ -324,13 +369,14 @@ export class UserAccessComponent implements OnInit {
         this.errorMsg.set(null);
         this.editingUserId = u.id;
         const existingLeadership = this.leaderships().find((l) => l.id === u.pastoralLeadershipId);
+        const allowed = new Set(this.availableRoles().map((r) => r.value));
         this.form = {
             email: u.email || u.username,
             firstName: u.firstName || '',
             lastName: u.lastName || '',
             password: '',
             temporaryPassword: false,
-            roles: [...(u.roles || [])],
+            roles: (u.roles || []).filter((r) => allowed.has(r as any)),
             pastoralLeadershipId: u.pastoralLeadershipId,
             assemblyId: u.assemblyId,
             ministryId: u.ministryId,

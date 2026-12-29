@@ -2,6 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+export interface PageResult<T> {
+    items: T[];
+    total: number;
+    page: number;
+    size: number;
+}
+
 export interface UserAccess {
     id: string;
     username: string;
@@ -50,6 +57,12 @@ export class UserAccessService {
 
     listUsers(): Observable<UserAccess[]> {
         return this.http.get<UserAccess[]>('/api/v1/users');
+    }
+
+    searchUsers(q = '', page = 0, size = 10, role?: string): Observable<PageResult<UserAccess>> {
+        const params: Record<string, string> = { q, page: String(page), size: String(size) };
+        if (role) params['role'] = role;
+        return this.http.get<PageResult<UserAccess>>('/api/v1/users/search', { params });
     }
 
     createUser(request: CreateUserAccessRequest): Observable<UserAccess> {

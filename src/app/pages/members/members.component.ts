@@ -6,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
-import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TextareaModule } from 'primeng/textarea';
 import { forkJoin } from 'rxjs';
@@ -41,25 +41,25 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
                     <input
                         pInputText
                         [(ngModel)]="searchQuery"
-                        (ngModelChange)="search.set($event)"
-                        placeholder="Rechercher un nom ou une assemblée..."
+                        (ngModelChange)="onFilterChange()"
+                        placeholder="Rechercher un nom ou un prénom..."
                         class="w-full md:w-80"
                     />
                     <p-select appendTo="body" [options]="assemblyFilterOptions()"
                         [(ngModel)]="selectedAssemblyFilter"
-                        (ngModelChange)="assemblyFilter.set($event)"
+                        (ngModelChange)="onFilterChange()"
                         optionLabel="label"
                         optionValue="id"
                         class="w-full md:w-64"
                     />
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <p-button [label]="'Tous (' + members().length + ')'" size="small" [severity]="statusFilter() === 'ALL' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('ALL')" />
-                    <p-button [label]="'Responsables (' + countByStatus('LEADER') + ')'" size="small" [severity]="statusFilter() === 'LEADER' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('LEADER')" />
-                    <p-button [label]="'Membres (' + countByStatus('MEMBER') + ')'" size="small" [severity]="statusFilter() === 'MEMBER' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('MEMBER')" />
-                    <p-button [label]="'Intégrés (' + countByStatus('INTEGRATED') + ')'" size="small" [severity]="statusFilter() === 'INTEGRATED' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('INTEGRATED')" />
-                    <p-button [label]="'Nouveaux contacts (' + countByStatus('NEW_CONTACT') + ')'" size="small" [severity]="statusFilter() === 'NEW_CONTACT' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('NEW_CONTACT')" />
-                    <p-button [label]="'Rétrogrades (' + countByStatus('BACKSLIDDEN') + ')'" size="small" [severity]="statusFilter() === 'BACKSLIDDEN' ? 'primary' : 'secondary'" (onClick)="statusFilter.set('BACKSLIDDEN')" />
+                    <p-button [label]="'Tous (' + members().length + ')'" size="small" [severity]="statusFilter() === 'ALL' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('ALL')" />
+                    <p-button [label]="'Responsables (' + countByStatus('LEADER') + ')'" size="small" [severity]="statusFilter() === 'LEADER' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('LEADER')" />
+                    <p-button [label]="'Membres (' + countByStatus('MEMBER') + ')'" size="small" [severity]="statusFilter() === 'MEMBER' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('MEMBER')" />
+                    <p-button [label]="'Intégrés (' + countByStatus('INTEGRATED') + ')'" size="small" [severity]="statusFilter() === 'INTEGRATED' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('INTEGRATED')" />
+                    <p-button [label]="'Nouveaux contacts (' + countByStatus('NEW_CONTACT') + ')'" size="small" [severity]="statusFilter() === 'NEW_CONTACT' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('NEW_CONTACT')" />
+                    <p-button [label]="'Rétrogrades (' + countByStatus('BACKSLIDDEN') + ')'" size="small" [severity]="statusFilter() === 'BACKSLIDDEN' ? 'primary' : 'secondary'" (onClick)="setStatusFilter('BACKSLIDDEN')" />
                 </div>
             </div>
 
@@ -67,7 +67,15 @@ import { MemberAssignment, MinistryService } from '../../core/services/ministry.
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- Liste gauche -->
                 <div class="lg:col-span-6 card !p-0 overflow-hidden">
-                    <p-table [value]="filteredMembers()" [loading]="loading()" [paginator]="true" [rows]="10">
+                    <p-table
+                        [value]="pagedMembers()"
+                        [lazy]="true"
+                        [loading]="loading()"
+                        [paginator]="true"
+                        [rows]="pageSize"
+                        [totalRecords]="totalRecords()"
+                        (onLazyLoad)="onLazyLoad($event)"
+                    >
                         <ng-template #header>
                             <tr>
                                 <th>Membre</th>
@@ -254,6 +262,10 @@ export class MembersComponent implements OnInit {
     private readonly authService = inject(AuthService);
 
     members = signal<Member[]>([]);
+    pagedMembers = signal<Member[]>([]);
+    totalRecords = signal(0);
+    pageSize = 10;
+    currentPage = 0;
     assemblies = signal<HouseAssembly[]>([]);
     assignments = signal<MemberAssignment[]>([]);
     selectedMember = signal<Member | null>(null);
@@ -309,18 +321,55 @@ export class MembersComponent implements OnInit {
     }
 
     load(): void {
-        this.loading.set(true);
         const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
         this.memberService.listMembers(leadershipId).subscribe({
-            next: (data) => {
-                this.members.set(data);
-                if (!this.selectedMember() && data.length > 0) {
-                    this.selectedMember.set(data[0]);
-                }
-                this.loading.set(false);
-            },
-            error: () => this.loading.set(false)
+            next: (data) => this.members.set(data)
         });
+        this.loadPage();
+    }
+
+    loadPage(): void {
+        this.loading.set(true);
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.memberService
+            .searchMembers({
+                pastoralLeadershipId: leadershipId,
+                assemblyId: this.selectedAssemblyFilter,
+                q: this.searchQuery,
+                status: this.statusFilter(),
+                page: this.currentPage,
+                size: this.pageSize
+            })
+            .subscribe({
+                next: (res) => {
+                    this.pagedMembers.set(res.items);
+                    this.totalRecords.set(res.total);
+                    if (!this.selectedMember() && res.items.length > 0) {
+                        this.selectedMember.set(res.items[0]);
+                    }
+                    this.loading.set(false);
+                },
+                error: () => this.loading.set(false)
+            });
+    }
+
+    onLazyLoad(event: TableLazyLoadEvent): void {
+        const rows = event.rows || this.pageSize;
+        const first = event.first || 0;
+        this.pageSize = rows;
+        this.currentPage = Math.floor(first / rows);
+        this.loadPage();
+    }
+
+    onFilterChange(): void {
+        this.currentPage = 0;
+        this.loadPage();
+    }
+
+    setStatusFilter(status: string): void {
+        this.statusFilter.set(status);
+        this.currentPage = 0;
+        this.loadPage();
     }
 
     selectMember(member: Member): void {

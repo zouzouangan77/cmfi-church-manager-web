@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { PageResult } from './user-access.service';
+
 export interface Member {
     id: string;
     firstName: string;
@@ -33,6 +35,25 @@ export class MemberService {
             params['pastoralLeadershipId'] = pastoralLeadershipId;
         }
         return this.http.get<Member[]>('/api/v1/members', { params });
+    }
+
+    searchMembers(options: {
+        pastoralLeadershipId?: string;
+        assemblyId?: string;
+        q?: string;
+        status?: string;
+        page?: number;
+        size?: number;
+    }): Observable<PageResult<Member>> {
+        const params: Record<string, string> = {
+            page: String(options.page ?? 0),
+            size: String(options.size ?? 10)
+        };
+        if (options.pastoralLeadershipId) params['pastoralLeadershipId'] = options.pastoralLeadershipId;
+        if (options.assemblyId && options.assemblyId !== 'ALL') params['assemblyId'] = options.assemblyId;
+        if (options.q) params['q'] = options.q;
+        if (options.status && options.status !== 'ALL') params['status'] = options.status;
+        return this.http.get<PageResult<Member>>('/api/v1/members/search', { params });
     }
 
     createMember(request: CreateMemberRequest): Observable<Member> {

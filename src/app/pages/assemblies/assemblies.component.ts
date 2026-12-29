@@ -34,7 +34,7 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                 <input
                     pInputText
                     [(ngModel)]="searchQuery"
-                    (ngModelChange)="search.set($event)"
+                    (ngModelChange)="onSearchChange()"
                     placeholder="Rechercher une assemblée, un quartier..."
                     class="w-full md:w-72"
                 />
@@ -71,7 +71,7 @@ import { City, OrganizationService } from '../../core/services/organization.serv
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <!-- Colonne gauche : Liste des assemblées -->
                 <div class="lg:col-span-4 flex flex-col gap-3">
-                    @for (a of filteredAssemblies(); track a.id) {
+                    @for (a of pagedAssemblies(); track a.id) {
                         <div
                             (click)="selectAssembly(a)"
                             class="card !p-4 cursor-pointer transition-all border-2"
@@ -92,6 +92,15 @@ import { City, OrganizationService } from '../../core/services/organization.serv
                         </div>
                     } @empty {
                         <div class="card text-center py-6 text-muted-color">Aucune assemblée trouvée.</div>
+                    }
+                    @if (totalRecords() > pageSize) {
+                        <div class="flex items-center justify-between px-1 text-sm text-muted-color">
+                            <span>Page {{ currentPage + 1 }} / {{ totalPages() }} ({{ totalRecords() }})</span>
+                            <div class="flex gap-1">
+                                <p-button icon="pi pi-chevron-left" size="small" severity="secondary" [disabled]="currentPage === 0" (onClick)="changePage(currentPage - 1)" />
+                                <p-button icon="pi pi-chevron-right" size="small" severity="secondary" [disabled]="currentPage + 1 >= totalPages()" (onClick)="changePage(currentPage + 1)" />
+                            </div>
+                        </div>
                     }
                 </div>
 
@@ -233,6 +242,11 @@ export class AssembliesComponent implements OnInit {
     private readonly authService = inject(AuthService);
 
     assemblies = signal<HouseAssembly[]>([]);
+    pagedAssemblies = signal<HouseAssembly[]>([]);
+    totalRecords = signal(0);
+    pageSize = 10;
+    currentPage = 0;
+    totalPages = computed(() => Math.max(1, Math.ceil(this.totalRecords() / this.pageSize)));
     cities = signal<City[]>([]);
     members = signal<Member[]>([]);
     selectedAssembly = signal<HouseAssembly | null>(null);
@@ -275,10 +289,36 @@ export class AssembliesComponent implements OnInit {
         const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
         this.assemblyService.listAssemblies(leadershipId).subscribe((data) => {
             this.assemblies.set(data);
-            if (!this.selectedAssembly() && data.length > 0) {
-                this.selectedAssembly.set(data[0]);
-            }
         });
+        this.loadPage();
+    }
+
+    loadPage(): void {
+        const leadershipId = this.authService.pastoralLeadershipId() ?? undefined;
+        this.assemblyService
+            .searchAssemblies({
+                pastoralLeadershipId: leadershipId,
+                q: this.searchQuery,
+                page: this.currentPage,
+                size: this.pageSize
+            })
+            .subscribe((res) => {
+                this.pagedAssemblies.set(res.items);
+                this.totalRecords.set(res.total);
+                if (!this.selectedAssembly() && res.items.length > 0) {
+                    this.selectedAssembly.set(res.items[0]);
+                }
+            });
+    }
+
+    onSearchChange(): void {
+        this.currentPage = 0;
+        this.loadPage();
+    }
+
+    changePage(page: number): void {
+        this.currentPage = page;
+        this.loadPage();
     }
 
     selectAssembly(assembly: HouseAssembly): void {
